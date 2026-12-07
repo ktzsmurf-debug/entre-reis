@@ -503,3 +503,10 @@ html[data-theme=blue] :is(#board,#heroBoard,#trainingBoard,#puzzleBoard,#reviewB
 .brand .brand-label{font-family:"Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif!important;font-weight:800!important;letter-spacing:-1.05px;text-transform:none!important}
 .lobby-mode-heading>span .xess-knight{display:block;width:26px;height:30px;flex:none;color:var(--text)}
 body.dark-mode .lobby-mode-heading>span .xess-knight{color:#fff}
+
+/* Stronger Xess wordmark, with the X layered across the knight. */
+.brand .brand-mark{position:relative;z-index:0}
+.brand .brand-label{position:relative;z-index:1;margin-left:-15px;font-family:"Arial Black",system-ui,"Segoe UI",Arial,sans-serif!important;font-weight:900!important;font-size:26px!important;letter-spacing:-1.55px;line-height:1!important;-webkit-text-stroke:.45px currentColor;white-space:nowrap}
+.brand .brand-label .brand-x{font:inherit!important;color:inherit;letter-spacing:inherit;vertical-align:baseline;text-shadow:-1px -1px 0 var(--bg),1px -1px 0 var(--bg),-1px 1px 0 var(--bg),1px 1px 0 var(--bg)}
+body.dark-mode .brand .brand-label .brand-x{text-shadow:-1px -1px 0 #191919,1px -1px 0 #191919,-1px 1px 0 #191919,1px 1px 0 #191919}
+@media(max-width:800px){.brand .brand-label{margin-left:-12px;font-size:23px!important;letter-spacing:-1.3px}}
