@@ -1,11 +1,23 @@
 /* Release lobby and profile. No extra tracking or external UI dependencies. */
 function matchPanel(){if(!accountToken){goToLogin();return false}return true;}
-function showLobbyModes(){ $('lobbyModeMenu').hidden=false;$('lobbyMatchSetup').hidden=true; }
-function showLobbyMatch(mode){if(!matchPanel())return;$('lobbyModeMenu').hidden=true;$('lobbyMatchSetup').hidden=false;$('lobbyMatchTitle').textContent=mode==='friend'?'Jogar com amigo':'Jogar online';$('matchmaking').hidden=mode==='friend';$('create').hidden=mode==='online';$('joinform').hidden=mode==='online';const divider=$('matchControls').querySelector('.or');if(divider)divider.hidden=mode==='online';if(mode==='friend'&&$('code').value)$('code').focus();else $('minutes').focus();}
+function showLobbyModes(){closeTimePicker();$('lobbyModeMenu').hidden=false;$('lobbyMatchSetup').hidden=true; }
+function showLobbyMatch(mode){if(!matchPanel())return;$('lobbyModeMenu').hidden=true;$('lobbyMatchSetup').hidden=false;$('lobbyMatchTitle').textContent=mode==='friend'?'Jogar com amigo':'Jogar online';$('matchmaking').hidden=mode==='friend';$('create').hidden=mode==='online';$('joinform').hidden=mode==='online';const divider=$('matchControls').querySelector('.or');if(divider)divider.hidden=mode==='online';if(mode==='friend'&&$('code').value)$('code').focus();else $('timePickerToggle').focus();closeTimePicker();}
 $('quickOnline').onclick=()=>showLobbyMatch('online');$('quickFriend').onclick=()=>showLobbyMatch('friend');$('lobbyModeBack').onclick=showLobbyModes;
 $('quickPuzzles').onclick=()=>$('navPuzzles').click();$('quickClub').onclick=()=>$('navClub').click();$('lobbyAppearance').onclick=openSettings;
 
 $('navPlay').onclick=()=>{if(state){$('game').scrollIntoView({block:'start'});return;}if(authMode){location.assign('/');return;}showLobbyModes();window.scrollTo({top:0,behavior:'smooth'});};
+
+// Time controls use the same underlying values as the existing room and matchmaking APIs.
+const timePickerToggle=$('timePickerToggle'),timePickerPanel=$('timePickerPanel'),timeOptionButtons=[...timePickerPanel.querySelectorAll('[data-time-minutes]')];
+const timeGroupNames={bullet:'Bullet',blitz:'Blitz',rapid:'Rápido',classical:'Clássica',untimed:'Sem relógio'};
+function closeTimePicker(){timePickerPanel.hidden=true;timePickerToggle.setAttribute('aria-expanded','false');}
+function syncTimePicker(){const m=Number($('minutes').value),i=Number($('increment').value),chosen=timeOptionButtons.find(b=>Number(b.dataset.timeMinutes)===m&&Number(b.dataset.timeIncrement)===i);for(const b of timeOptionButtons)b.setAttribute('aria-pressed',String(b===chosen));if(!chosen)return;const group=chosen.dataset.timeGroup,label=m===0?'Sem relógio':(i?m+' + '+i:m+' min')+' ('+timeGroupNames[group]+')';$('timePickerLabel').textContent=label;const icon=$('timePickerIcon'),src=chosen.closest('.time-group').querySelector('h3 svg');icon.className='time-'+group;icon.replaceChildren(src.cloneNode(true));$('competitive').disabled=m===0||searching;if(m===0)$('competitive').checked=false;}
+timePickerToggle.onclick=()=>{if(searching)return;const opening=timePickerPanel.hidden;timePickerPanel.hidden=!opening;timePickerToggle.setAttribute('aria-expanded',String(opening));};
+for(const b of timeOptionButtons)b.onclick=()=>{if(searching)return;$('minutes').value=b.dataset.timeMinutes;$('increment').value=b.dataset.timeIncrement;syncTimePicker();closeTimePicker();timePickerToggle.focus();};
+timePickerPanel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeTimePicker();timePickerToggle.focus();}});
+function lockTimePicker(lock){if(lock)closeTimePicker();timePickerToggle.disabled=lock;for(const b of timeOptionButtons)b.disabled=lock;$('spectators').disabled=lock;$('competitive').disabled=lock||Number($('minutes').value)===0;}
+syncTimePicker();
+
 if(roomReturn&&accountToken&&!authMode)showLobbyMatch('friend');
 $('quickBot').onclick=()=>{$('trainingMode').value='bot';$('navTraining').click();};$('quickTrain').onclick=()=>{$('trainingMode').value='free';$('navTraining').click();};
 let profileClub=null,displayedProfile=null,profileLoad=0,profileReturn=null,profileTab='overview';
