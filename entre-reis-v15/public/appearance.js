@@ -1,5 +1,5 @@
 /* Local appearance settings and capture FX. */
-const themes=[['blue','Azul claro'],['emerald','Esmeralda'],['classic-green','Verde clássico'],['wood','Madeira'],['walnut','Nogueira'],['metal','Metal escovado'],['slate','Grafite'],['purple','Lavanda'],['rose','Rosa antigo'],['marble','Mármore'],['neon','Neon'],['custom','Personalizado']];
+const themes=[['blue','Azul marmorizado'],['emerald','Esmeralda'],['classic-green','Verde clássico'],['wood','Madeira'],['walnut','Nogueira'],['metal','Metal escovado'],['slate','Grafite'],['purple','Lavanda'],['rose','Rosa antigo'],['marble','Mármore'],['neon','Neon'],['custom','Personalizado']];
 const sets=[['solid','Minimalista'],['outline','Contorno'],...(window.ERApprovedPieces?.sets||[])];
 const root=document.documentElement;
 function getPref(k,f){return localStorage.getItem('er-'+k)||f;}
@@ -37,7 +37,7 @@ applySettingOptions();
 function applyBackground(){const v=getPref('background','default');document.body.dataset.pageBackground=v;for(const b of $('backgroundCards').querySelectorAll('[data-bg]'))b.setAttribute('aria-pressed',String(b.dataset.bg===v));}
 for(const b of $('backgroundCards').querySelectorAll('[data-bg]'))b.onclick=()=>{pref('background',b.dataset.bg);applyBackground();if(b.dataset.bg==='dark'&&!$('darkMode').checked){$('darkMode').checked=true;$('darkMode').onchange();}else if(b.dataset.bg!=='dark'&&$('darkMode').checked){$('darkMode').checked=false;$('darkMode').onchange();}};
 applyBackground();
-const presets={classic:['classic-green','outline'],blue:['blue','solid'],wood:['wood','outline'],contrast:['slate','outline']};
+const presets={classic:['classic-green','outline'],blue:['blue','classic-ink'],wood:['wood','outline'],contrast:['slate','outline']};
 for(const b of settingsPage.querySelectorAll('[data-preset]'))b.onclick=()=>{const [theme,pieces]=presets[b.dataset.preset];$('theme').value=theme;$('pieces').value=pieces;$('theme').onchange();$('pieces').onchange();};
 $('resetAppearance').addEventListener('click',()=>{for(const [,key] of optionPrefs)localStorage.removeItem('er-'+key);localStorage.removeItem('er-background');applySettingOptions();applyBackground();});
 const soundDescriptions={wood:'Toque seco tradicional',marble:'Toque firme e brilhante',soft:'Grave e discreto',digital:'Pulso eletrônico limpo',retro:'Estilo videogame antigo',metal:'Ressonância metálica',glass:'Toque cristalino',minimal:'Clique curto e leve'};
