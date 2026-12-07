@@ -690,3 +690,5 @@ body:not(.focus-mode) #game .online-game-panel,#trainingDialog.bot-mode:not(.pra
 #learningDialog #lessonStudyDone button{width:100%}
 #learningDialog #lessonBoard .drag-source .piece{opacity:0}
 @media(max-width:800px){#learningDialog .learning-workspace{--academy-board:100%;grid-template-columns:minmax(0,1fr);gap:12px}#learningDialog .academy-match-panel{max-height:none}#learningDialog #lessonHistory{height:120px}#learningDialog .learning-board-controls button{font-size:11px}}
+
+#learningDialog #lessonBoard,#learningDialog #lessonBoard .square{touch-action:none;user-select:none;-webkit-user-select:none}#learningDialog #lessonBoard .piece{-webkit-user-drag:none}#learningDialog #lessonBoard .square.drag-hover{outline:3px solid #e6e9d7aa;outline-offset:-3px}#learningDialog .practice-drag-ghost{pointer-events:none;position:fixed;z-index:10000;margin:0;max-width:none;max-height:none}
