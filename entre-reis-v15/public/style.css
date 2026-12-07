@@ -654,3 +654,39 @@ body:not(.focus-mode) #game .online-game-panel,#trainingDialog.bot-mode:not(.pra
 /* Personal chess coaches: illustrated character selection and narrated lesson panel. */
 .coach-settings-preview{display:flex;align-items:center;gap:18px;padding:16px;background:linear-gradient(110deg,#779bb024,transparent),var(--panel);border:1px solid var(--border);border-radius:9px;margin:18px 0 24px;position:relative}.coach-settings-preview>.coach-portrait{width:116px;height:116px;object-fit:contain;border-radius:8px;flex:none}.coach-settings-preview h3{font-size:23px;margin:4px 0}.coach-settings-preview p{margin:4px 0 8px;color:var(--muted)}.coach-settings-preview .eyebrow{font-size:10px}.coach-audio-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.coach-audio-actions button{font-size:12px;min-height:32px;padding:6px 10px}.coach-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:720px;margin:12px 0 22px}.coach-grid .coach-card{aspect-ratio:1;border-radius:8px;position:relative;isolation:isolate;align-items:stretch;justify-items:stretch}.coach-card img{height:100%;width:100%;object-fit:cover}.coach-card-name{position:absolute;inset:auto 0 0;text-align:center;font-size:11px;font-weight:800;color:#fff;padding:15px 3px 5px;background:linear-gradient(transparent,#111c);z-index:1;pointer-events:none}.coach-grid .coach-card[aria-pressed=true]::after{top:4px;right:4px;bottom:auto;z-index:3}.coach-volume{display:flex;gap:12px;align-items:center;padding:12px 0;flex-wrap:wrap;font-size:13px}.coach-volume input{flex:1;min-width:80px;accent-color:#779bb0}.coach-volume>span{width:42px;text-align:right;font-variant-numeric:tabular-nums}
 .lesson-coach{margin:12px 0 15px;padding:12px;border:1px solid var(--border);border-radius:8px;background:linear-gradient(125deg,#779bb019,transparent 75%),var(--panel)}.lesson-coach-head{display:flex;align-items:center;gap:11px;min-width:0}.lesson-coach-head .coach-portrait{width:67px;height:67px;object-fit:cover;flex:none;border-radius:7px}.lesson-coach-head>div{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.lesson-coach-head small{font-size:9px;font-weight:800;letter-spacing:.6px;color:#91b2c5}.lesson-coach-head strong{font-size:17px}.lesson-coach-head>div span{font-size:11px;color:var(--muted)}.lesson-coach-bubble{position:relative;margin-top:11px;padding:10px 12px;background:var(--bg);border-radius:7px;border:1px solid var(--border)}.lesson-coach-bubble::before{content:'';position:absolute;width:9px;height:9px;background:var(--bg);border-top:1px solid var(--border);border-left:1px solid var(--border);transform:rotate(45deg);top:-5px;left:26px}.learning-explanation .lesson-coach-bubble p{font-size:13px;line-height:1.5;color:var(--text);margin:0}.lesson-coach .coach-audio-actions{margin-top:10px}.lesson-coach .coach-audio-actions button{font-size:10px;padding:5px 7px;min-height:28px}.coach-speaking-indicator{display:inline-flex;align-items:center;gap:3px;height:20px;margin-left:auto;flex:none}.coach-speaking-indicator[hidden]{display:none!important}.coach-speaking-indicator i{width:3px;height:10px;border-radius:2px;background:#91b2c5;animation:coach-wave .65s ease-in-out infinite alternate}.coach-speaking-indicator i:nth-child(2){animation-delay:.2s}.coach-speaking-indicator i:nth-child(3){animation-delay:.4s}@keyframes coach-wave{from{transform:scaleY(.4)}to{transform:scaleY(1.5)}}.coach-portrait.coach-is-speaking{box-shadow:0 0 0 2px #91b2c5;animation:coach-portrait-pulse 1.6s ease-in-out infinite}@keyframes coach-portrait-pulse{50%{box-shadow:0 0 0 4px #91b2c544}}body.reduce-effects .coach-speaking-indicator i,body.reduce-effects .coach-portrait{animation:none!important}@media(prefers-reduced-motion:reduce){.coach-speaking-indicator i,.coach-portrait{animation:none!important}}@media(max-width:600px){.coach-grid{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}.coach-settings-preview{padding:10px;gap:10px}.coach-settings-preview>.coach-portrait{width:83px;height:83px}.coach-settings-preview h3{font-size:18px}.lesson-coach-head .coach-portrait{width:53px;height:53px}}
+
+/* Academy: same compact match board and sidebar as the bot game. */
+#learningDialog .learning-workspace{--academy-board:min(660px,max(290px,calc(100dvh - 255px)));display:grid;grid-template-columns:minmax(0,var(--academy-board)) minmax(270px,350px);justify-content:center;align-items:start;gap:16px}
+#learningDialog:has(#learningLesson:not([hidden])) .learning-head{margin-bottom:8px}
+#learningDialog:has(#learningLesson:not([hidden])) .learning-head h1{font-size:23px}
+#learningDialog:has(#learningLesson:not([hidden])) .learning-head p:not(.eyebrow){display:none}
+#learningDialog .learning-lesson-heading{margin:5px 0 7px}
+#learningDialog .learning-lesson-heading h2{font-size:21px}
+#learningDialog .learning-tabs{margin-bottom:8px}
+#learningDialog .academy-player{display:flex;align-items:center;min-height:40px;gap:8px;margin:7px 0;padding:0}
+#learningDialog .academy-player .avatar{width:40px;height:40px;flex-basis:40px;border-radius:4px}
+#learningDialog .academy-player .avatar img{width:100%;height:100%;object-fit:contain}
+#learningDialog .academy-player strong{font-size:14px}
+#learningDialog .academy-player small{font-size:11px;color:var(--muted);display:block}
+.academy-mode-tag{margin-left:auto;background:var(--panel);border:1px solid var(--border);border-radius:5px;padding:6px 9px;font-size:11px;color:var(--muted);font-weight:700}
+#learningDialog .learning-board-wrap #lessonBoard{border-radius:3px;overflow:visible;touch-action:none;isolation:isolate;box-shadow:none}
+#learningDialog #lessonBoard .square .piece{width:96%;height:96%}
+#learningDialog.academy-study #lessonBoard .square,#learningDialog.academy-study #lessonBoard .square:active{cursor:default;box-shadow:none}
+#learningDialog .learning-board-controls{display:flex;gap:7px;margin-top:7px}
+#learningDialog .learning-board-controls button{flex:1}
+#learningDialog .academy-match-panel{padding:0;min-width:0;max-height:calc(var(--academy-board) + 102px);overflow:auto;border-radius:7px;scrollbar-width:thin;box-shadow:none}
+#learningDialog .academy-match-panel>.learning-step-head{padding:12px 13px 6px}
+#learningDialog .academy-match-panel>.learning-progress-track{margin:0 13px}
+#learningDialog .academy-match-panel>.lesson-coach{margin:9px 0 0;border:none;border-radius:0;border-bottom:1px solid var(--border);padding:12px}
+#learningDialog .lesson-coach-head .coach-portrait{width:82px;height:82px;object-fit:contain}
+#learningDialog .lesson-coach-bubble p{font-size:14px;line-height:1.55}
+#learningDialog .academy-match-panel>p,#learningDialog .academy-match-panel>h3,#learningDialog .academy-match-panel>div:not(.lesson-coach):not(.learning-step-head):not(.learning-progress-track):not(.history){margin:10px 13px}
+#learningDialog .academy-match-panel>h3{font-size:14px}
+#learningDialog #lessonHistory{height:clamp(85px,calc(var(--academy-board)*.25),170px);padding:0;margin:0 13px;border-radius:4px;overflow:auto}
+#learningDialog #lessonHistory .move-row{grid-template-columns:42px 1fr 1fr;padding:3px 6px;font-size:13px}
+#learningDialog #lessonHistory .move-row:nth-child(even){background:#7891ad12}
+#learningDialog #lessonHistory .bot-history-move[aria-current=true]{background:#779bb044;color:var(--text)}
+.academy-history-caption{padding:9px;font-size:12px;color:var(--muted)}
+#learningDialog #lessonStudyDone button{width:100%}
+#learningDialog #lessonBoard .drag-source .piece{opacity:0}
+@media(max-width:800px){#learningDialog .learning-workspace{--academy-board:100%;grid-template-columns:minmax(0,1fr);gap:12px}#learningDialog .academy-match-panel{max-height:none}#learningDialog #lessonHistory{height:120px}#learningDialog .learning-board-controls button{font-size:11px}}
