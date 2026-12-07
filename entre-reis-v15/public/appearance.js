@@ -1,6 +1,6 @@
 /* Local appearance settings and capture FX. */
 const themes=[['blue','Azul claro'],['emerald','Esmeralda'],['classic-green','Verde clássico'],['wood','Madeira'],['walnut','Nogueira'],['metal','Metal escovado'],['slate','Grafite'],['purple','Lavanda'],['rose','Rosa antigo'],['marble','Mármore'],['neon','Neon'],['custom','Personalizado']];
-const sets=[['solid','Minimalista'],['outline','Contorno'],['staunton','Clássico'],['royal','Real · Ouro e azul'],...(window.ERPieceArt?.sets||[])];
+const sets=[['solid','Minimalista'],['outline','Contorno']];
 const root=document.documentElement;
 function getPref(k,f){return localStorage.getItem('er-'+k)||f;}
 function pref(k,v){localStorage.setItem('er-'+k,String(v));}
@@ -8,7 +8,7 @@ function updateAppearancePreview(){const board=$('appearancePreview');board.repl
 function applyPreferences(){root.dataset.theme=$('theme').value||'blue';root.style.setProperty('--custom-light',$('lightColor').value);root.style.setProperty('--custom-dark',$('darkColor').value);updateAppearancePreview();if(typeof renderLobbyBoard==='function')renderLobbyBoard();}
 for(const [id,label] of themes){const b=document.createElement('button');b.className='theme-choice';b.dataset.value=id;const sample=document.createElement('span');sample.className='theme-sample';sample.dataset.sample=id;for(let i=0;i<8;i++){const x=document.createElement('span');if((Math.floor(i/4)+i%4)%2)x.className='dark';sample.append(x);}const t=document.createElement('span');t.textContent=label;b.append(sample,t);b.onclick=()=>{$('theme').value=id;$('theme').onchange();};$('themeCards').append(b);}
 for(const [id,label] of sets){const b=document.createElement('button');b.className='piece-choice';b.dataset.value=id;const icons=document.createElement('span');icons.className='piece-sample';const old=$('pieces').value;$('pieces').value=id;icons.append(pieceImg('N'),pieceImg('q'));$('pieces').value=old;const t=document.createElement('span');t.textContent=label;b.append(icons,t);b.onclick=()=>{$('pieces').value=id;$('pieces').onchange();};$('pieceCards').append(b);}
-$('theme').value=themes.some(x=>x[0]===getPref('theme','blue'))?getPref('theme','blue'):'blue';$('pieces').value=sets.some(x=>x[0]===getPref('pieces','solid'))?getPref('pieces','solid'):'solid';
+$('theme').value=themes.some(x=>x[0]===getPref('theme','blue'))?getPref('theme','blue'):'blue';$('pieces').value=sets.some(x=>x[0]===getPref('pieces','solid'))?getPref('pieces','solid'):'solid';pref('pieces',$('pieces').value);
 $('theme').onchange=()=>{pref('theme',$('theme').value);applyPreferences();};$('pieces').onchange=()=>{pref('pieces',$('pieces').value);applyPreferences();if(state)render();if(typeof puzzleData!=='undefined'&&puzzleData&&$('puzzleDialog').open)drawPuzzle();if(typeof study!=='undefined'&&$('trainingDialog').open)drawStudy();};
 for(const [id,key,f] of [['lightColor','light','#edf6ff'],['darkColor','dark','#8fbce4']]){const el=$(id);el.value=getPref(key,f);el.oninput=()=>{pref(key,el.value);applyPreferences();};}
 for(const [id,key] of [['animationEnabled','animation'],['captureEnabled','capture']]){$(id).checked=getPref(key,'on')!=='off';$(id).onchange=()=>pref(key,$(id).checked?'on':'off');}
@@ -37,7 +37,7 @@ applySettingOptions();
 function applyBackground(){const v=getPref('background','default');document.body.dataset.pageBackground=v;for(const b of $('backgroundCards').querySelectorAll('[data-bg]'))b.setAttribute('aria-pressed',String(b.dataset.bg===v));}
 for(const b of $('backgroundCards').querySelectorAll('[data-bg]'))b.onclick=()=>{pref('background',b.dataset.bg);applyBackground();if(b.dataset.bg==='dark'&&!$('darkMode').checked){$('darkMode').checked=true;$('darkMode').onchange();}else if(b.dataset.bg!=='dark'&&$('darkMode').checked){$('darkMode').checked=false;$('darkMode').onchange();}};
 applyBackground();
-const presets={classic:['classic-green','staunton'],blue:['blue','solid'],wood:['wood','staunton'],contrast:['slate','outline']};
+const presets={classic:['classic-green','outline'],blue:['blue','solid'],wood:['wood','outline'],contrast:['slate','outline']};
 for(const b of settingsPage.querySelectorAll('[data-preset]'))b.onclick=()=>{const [theme,pieces]=presets[b.dataset.preset];$('theme').value=theme;$('pieces').value=pieces;$('theme').onchange();$('pieces').onchange();};
 $('resetAppearance').addEventListener('click',()=>{for(const [,key] of optionPrefs)localStorage.removeItem('er-'+key);localStorage.removeItem('er-background');applySettingOptions();applyBackground();});
 const soundDescriptions={wood:'Toque seco tradicional',marble:'Toque firme e brilhante',soft:'Grave e discreto',digital:'Pulso eletrônico limpo',retro:'Estilo videogame antigo',metal:'Ressonância metálica',glass:'Toque cristalino',minimal:'Clique curto e leve'};
