@@ -919,3 +919,6 @@ dialog.training-screen:not(.practice-focused),#settingsDialog.settings-page,#ful
 @keyframes xess-mode-crossfade{0%{opacity:0;transform:scale(1.015)}18%,53%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}@keyframes xess-mode-center{from{opacity:0;transform:translateY(9px)}25%,to{opacity:1;transform:translateY(0)}}@keyframes xess-entry-sweep{from{transform:translateX(-25%)}to{transform:translateX(220%)}}
 @media(prefers-reduced-motion:reduce){body>header,.practice-nav,body>main,.xess-rail-toggle *,#reviewDialog .review-loading,dialog.training-screen,#settingsDialog,#fullProfileDialog,#clubDialog,#friendsDialog,#learningDialog{transition:none!important}.xess-lobby-hero-art *, .xess-mode-transition{animation:none!important}.xess-mode-transition{display:none}}
 body.reduce-effects :is(.xess-lobby-hero-art *,.xess-mode-transition){animation:none!important}body.reduce-effects .xess-mode-transition{display:none}
+
+/* Use the actual Xess brand knight, not a playable piece, in branded artwork. */
+.xess-lobby-hero-piece .xess-knight,.review-loading-piece .xess-knight{display:block;width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:62/68;overflow:visible}
