@@ -416,3 +416,7 @@ body.dark-mode #clubDialog{background:#080808}body.dark-mode .club-panel{backgro
  .focus-mode #game .focus-match-actions,#trainingDialog.practice-focused .bot-match-actions{display:flex;flex-direction:row;justify-content:flex-end;gap:7px}
  .focus-mode #game .focus-match-actions button,#trainingDialog.practice-focused .bot-match-actions button{width:auto;min-height:33px;font-size:11px}
 }
+
+/* Illustrated transparent PNG icons: keep each card layout and click target intact. */
+.lobby-mode .mode-icon .mode-art{display:block;width:48px;height:48px;max-width:100%;object-fit:contain;flex:none;pointer-events:none;transition:transform .18s ease;filter:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.lobby-mode:hover .mode-art{transform:translateY(-2px) rotate(-3deg)}}
