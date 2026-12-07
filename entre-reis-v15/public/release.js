@@ -58,7 +58,7 @@ function showFullProfile(){return loadProfilePage(null);}
 function showPlayerProfile(nick){return loadProfilePage(nick);}
 $('fullProfile').onclick=$('navProfile').onclick=$('navAccountButton').onclick=showFullProfile;$('closeFullProfile').onclick=()=>profilePage.close();$('fullEdit').onclick=()=>$('editProfile').click();
 $('profileManageFriends').onclick=()=>$('navFriends').click();$('profileOpenClub').onclick=()=>$('navClub').click();$('profileGoPuzzles').onclick=()=>{profilePage.close();$('navPuzzles').click();};$('profileTheme').onclick=openSettings;
-$('profileDialog').addEventListener('close',()=>{if(profilePage.open&&profileClub?.relationship==='self')loadProfilePage(null,false);});
+$('settingsDialog').addEventListener('close',()=>{if(profilePage.open&&profileClub?.relationship==='self')loadProfilePage(null,false);});
 profilePage.addEventListener('close',()=>{profileLoad++;if(location.pathname==='/profile'){const q=new URLSearchParams(location.search);q.delete('nickname');history.replaceState(history.state,'',profileReturn&& !profileReturn.startsWith('/profile')?profileReturn:'/'+(q.size?'?'+q.toString():''));}profileReturn=null;});
 document.addEventListener('DOMContentLoaded',async()=>{if(location.pathname==='/profile'){try{if(accountToken&&!window.currentProfile)await refreshProfile();await loadProfilePage(new URLSearchParams(location.search).get('nickname'));}catch(e){notice(e.message);}}});
 window.addEventListener('online',()=>{if(state){notice('Conexão restabelecida. Sincronizando…');refresh()}});window.addEventListener('offline',()=>{if(state)notice('Sem conexão. A partida e o relógio continuam no servidor.')});
