@@ -30,7 +30,7 @@ function render(){
  $('lessonStudyTab').setAttribute('aria-pressed',String(studyMode));$('lessonPracticeTab').setAttribute('aria-pressed',String(!studyMode));$('lessonStep').textContent=studyMode?'Passo '+(step+1)+' de '+count:'Desafio '+(step+1)+' de 10';$('lessonScore').textContent=studyMode?'Demonstração':score+'/10 resolvidos';$('lessonProgress').style.width=(studyMode?(step+(shown?1:0))/count:score/10)*100+'%';
  $('lessonTurn').textContent=complete?'Treino concluído':(position.t===1?'Brancas':'Pretas')+' jogam';
  $('lessonPrompt').textContent=studyMode?moveText(cur.g,cur.key):cur.prompt;
- $('lessonExplanation').textContent=studyMode?cur.note:solved?cur.note:(lesson.opening?'Reproduza a variante ensinada. Outros lances legais podem existir.':'Selecione a peça e faça o lance que atende ao objetivo.');
+ $('lessonIntro').textContent=studyMode?lesson.description:'';$('lessonIntro').hidden=!studyMode;$('lessonExplanation').textContent=studyMode?cur.note:solved?cur.note:(lesson.opening?'Reproduza a variante ensinada. Outros lances legais podem existir.':'Selecione a peça e faça o lance que atende ao objetivo.');
  $('lessonGoals').hidden=!studyMode;$('lessonFinish').hidden=!complete;
  const key=lastKey||(studyMode?cur.key:cur.keys[0]);
  boardSquares(board,Array.from({length:64},(_,i)=>position.b[(i>>3)*16+(i&7)]),1,click,selected===-1?'':C.sq(selected),legal.map(C.key));decoratePracticeBoard(board,1);
