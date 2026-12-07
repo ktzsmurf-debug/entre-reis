@@ -56,8 +56,53 @@ const dragBoard=$('board');
 // Update selection markers in place: rebuilding the board during pointer
 // pickup can discard the selected cell or leave the old destinations visible.
 function paintDragTargets(board,source,moves){const targets=new Set(moves.filter(m=>m.slice(0,2)===source).map(m=>m.slice(2,4)));for(const cell of board.querySelectorAll('[data-square]')){cell.classList.toggle('selected',!!source&&cell.dataset.square===source);cell.classList.toggle('target',targets.has(cell.dataset.square));}}
-function startDragSway(ghost){if(!reducedMotion.matches&&localStorage.getItem('er-animation')!=='off'&&localStorage.getItem('er-reduce-effects')!=='on')ghost.classList.add('drag-sway');}
-function stopDragSway(ghost){ghost?.classList.remove('drag-sway');}
+/* Pointer-driven inertia: no looping animation or artificial wobble at rest.
+ * Cursor stays attached; only the piece's angular motion has inertia. */
+const dragPhysics=new WeakMap();
+function dragPhysicsAllowed(){return !reducedMotion.matches&&localStorage.getItem('er-animation')!=='off'&&localStorage.getItem('er-reduce-effects')!=='on';}
+function stepDragPhysics(s,now){
+ const dt=Math.min(.032,Math.max(.001,(now-s.frame)/1000));s.frame=now;
+ // Old pointer velocity fades continuously after the last movement.
+ const age=Math.max(0,now-s.sample);
+ const drive=age>28?Math.exp(-(age-28)/45):1;
+ const target=Math.max(-15,Math.min(15,-s.vx*drive*.022));
+ // Damped angular spring; fast reversals retain a little momentum.
+ s.omega+=(target-s.angle)*255*dt;
+ s.omega*=Math.exp(-25*dt);
+ s.angle+=s.omega*dt;
+ if(age>150&&Math.abs(s.angle)<.08&&Math.abs(s.omega)<1){s.angle=0;s.omega=0;s.vx=0;return false;}
+ return true;
+}
+function startDragSway(ghost,x,y){
+ if(!ghost||!dragPhysicsAllowed())return;
+ stopDragSway(ghost);
+ const now=performance.now();
+ dragPhysics.set(ghost,{x,y,sample:now,frame:now,vx:0,angle:0,omega:0,raf:0});
+ ghost.classList.add('drag-sway');
+}
+function moveDragSway(ghost,x,y){
+ if(!ghost)return;
+ ghost.style.left=x+'px';ghost.style.top=y+'px';
+ const s=dragPhysics.get(ghost);if(!s)return;
+ if(!dragPhysicsAllowed()){stopDragSway(ghost);return;}
+ const now=performance.now(),dx=x-s.x,dt=Math.max(8,Math.min(80,now-s.sample));
+ if(dx!==0||y!==s.y){
+  const v=Math.max(-1600,Math.min(1600,dx*1000/dt));
+  s.vx=s.vx*Math.exp(-Math.max(0,now-s.sample-22)/40)*.28+v*.72;
+  s.x=x;s.y=y;s.sample=now;
+ }
+ if(!s.raf){
+  s.frame=now;
+  const tick=t=>{
+   if(!ghost.isConnected||!dragPhysicsAllowed()){stopDragSway(ghost);return;}
+   const active=stepDragPhysics(s,t);
+   ghost.style.setProperty('--drag-angle',s.angle.toFixed(3)+'deg');
+   s.raf=active?requestAnimationFrame(tick):0;
+  };
+  s.raf=requestAnimationFrame(tick);
+ }
+}
+function stopDragSway(ghost){if(!ghost)return;const s=dragPhysics.get(ghost);if(s?.raf)cancelAnimationFrame(s.raf);dragPhysics.delete(ghost);ghost.classList.remove('drag-sway');ghost.style.removeProperty('--drag-angle');}
 function onlineDragTargets(from){paintDragTargets(dragBoard,from,state?.turn===state?.color?state.legal:[]);}
 
 function clearDragHighlights(){dragBoard.querySelectorAll('.drag-hover').forEach(x=>x.classList.remove('drag-hover'));}
@@ -77,13 +122,13 @@ function animateIllegalDrop(d){if(!d?.ghost||!d.cell){cleanupDragVisual(d);retur
  window.setTimeout(()=>cleanupDragVisual(d),reducedMotion.matches?0:140);
 }
 dragBoard.addEventListener('pointerdown',e=>{if(onlineHistoryIsOpen()||!e.isPrimary||e.button!==0||busy||!state?.ready||state.status.done||$('promotion').open)return;const cell=e.target.closest('[data-square]'),from=cell?.dataset.square;suppressClickUntil=0;if(state.clockPending===state.color||!from||!(state.turn===state.color?premoveOwn(state.board[premoveIndex(from)],state.color):localStorage.getItem('er-premoves')!=='off'&&ownsSquare(from)))return;onlineDragTargets(state.turn===state.color?from:null);drag={id:e.pointerId,from,cell,isPremove:state.turn!==state.color,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,active:false,ghost:null};});
-dragBoard.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.lastX=e.clientX;drag.lastY=e.clientY;if(!drag.active&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;if(!drag.active){const d=drag;if(d.isPremove&&state.turn!==state.color){premoveFrom=d.from;selected=null;onlineDragTargets(null);paintPremove();}else{selected=d.from;onlineDragTargets(d.from);}d.cell=dragBoard.querySelector('[data-square="'+d.from+'"]');const img=d.cell?.querySelector('.premove-preview-piece')||d.cell?.querySelector('.piece');if(!img){cancelDrag();return;}const r=img.getBoundingClientRect();d.ghost=img.cloneNode();d.ghost.className='drag-ghost';d.ghost.style.width=r.width+'px';d.ghost.style.height=r.height+'px';d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';document.body.append(d.ghost);startDragSway(d.ghost);d.cell.classList.add('drag-source');d.active=true;dragBoard.setPointerCapture(e.pointerId);}e.preventDefault();drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';clearDragHighlights();const target=dragSquare(e);if(target&&(drag.isPremove?premovePossible(drag.from,target.dataset.square):state.legal.some(m=>m.slice(0,4)===drag.from+target.dataset.square)))target.classList.add('drag-hover');});
+dragBoard.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.lastX=e.clientX;drag.lastY=e.clientY;if(!drag.active&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;if(!drag.active){const d=drag;if(d.isPremove&&state.turn!==state.color){premoveFrom=d.from;selected=null;onlineDragTargets(null);paintPremove();}else{selected=d.from;onlineDragTargets(d.from);}d.cell=dragBoard.querySelector('[data-square="'+d.from+'"]');const img=d.cell?.querySelector('.premove-preview-piece')||d.cell?.querySelector('.piece');if(!img){cancelDrag();return;}const r=img.getBoundingClientRect();d.ghost=img.cloneNode();d.ghost.className='drag-ghost';d.ghost.style.width=r.width+'px';d.ghost.style.height=r.height+'px';d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';document.body.append(d.ghost);startDragSway(d.ghost,d.x,d.y);d.cell.classList.add('drag-source');d.active=true;dragBoard.setPointerCapture(e.pointerId);}e.preventDefault();moveDragSway(drag.ghost,e.clientX,e.clientY);clearDragHighlights();const target=dragSquare(e);if(target&&(drag.isPremove?premovePossible(drag.from,target.dataset.square):state.legal.some(m=>m.slice(0,4)===drag.from+target.dataset.square)))target.classList.add('drag-hover');});
 dragBoard.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;if(!d.active){cancelDrag();return;}const target=dragSquare(e),to=target?.dataset.square;drag=null;suppressClickUntil=performance.now()+350;if(d.isPremove&&state.turn!==state.color){if(to&&queuePremoveMove(d.from,to)){cleanupDragVisual(d);}else{premoveFrom=null;paintPremove();clearDragHighlights();if(dragBoard.hasPointerCapture(d.id))dragBoard.releasePointerCapture(d.id);animateIllegalDrop(d);}return;}if(to&&state.legal.some(m=>m.slice(0,4)===d.from+to)){const choices=state.legal.filter(m=>m.slice(0,4)===d.from+to);if(choices.length===1&&d.ghost){clearPendingDrop();const r=target.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;pendingDropVisual=d;cleanupDragVisual(d,{removeGhost:false,reveal:false});d.ghost.classList.add('drag-ghost-return');d.ghost.style.left=x+'px';d.ghost.style.top=y+'px';dropOrigin={from:d.from,to,x,y,time:Date.now()};selected=d.from;click(to);}else{cleanupDragVisual(d);dropOrigin={from:d.from,to,x:e.clientX,y:e.clientY,time:Date.now()};selected=d.from;click(to);}}else{selected=d.from;clearDragHighlights();if(dragBoard.hasPointerCapture(d.id))dragBoard.releasePointerCapture(d.id);animateIllegalDrop(d);}});
 dragBoard.addEventListener('click',e=>{if(e.detail!==0&&performance.now()<suppressClickUntil){suppressClickUntil=0;e.stopImmediatePropagation();e.preventDefault();}},true);
 dragBoard.addEventListener('pointercancel',cancelDrag);dragBoard.addEventListener('lostpointercapture',cancelDrag);window.addEventListener('blur',cancelDrag);window.addEventListener('pointerup',e=>{if(drag&&!drag.active&&e.pointerId===drag.id)cancelDrag();});
 
 /* Cursor state is independent of move legality and drag animation. */
-(function initBoardHandCursor(){let heldPointer=null;const root=document.documentElement;function release(e){if(e&&typeof e.pointerId==='number'&&e.pointerId!==heldPointer)return;heldPointer=null;root.classList.remove('xess-board-grabbing');}window.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||!e.isPrimary||!(e.target instanceof Element)||!e.target.closest('#board,#trainingBoard,#puzzleBoard'))return;heldPointer=e.pointerId;root.classList.add('xess-board-grabbing');},true);window.addEventListener('pointerup',e=>{if(e.button===0)release(e);},true);window.addEventListener('pointercancel',release,true);window.addEventListener('pointermove',e=>{if(heldPointer===e.pointerId&&!(e.buttons&1))release(e);},true);window.addEventListener('blur',()=>release());document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});})();
+(function initBoardHandCursor(){let heldPointer=null;const root=document.documentElement;function release(e){if(e&&typeof e.pointerId==='number'&&e.pointerId!==heldPointer)return;heldPointer=null;root.classList.remove('xess-board-grabbing');}window.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||!e.isPrimary||!(e.target instanceof Element)||!e.target.closest('#board,#trainingBoard,#puzzleBoard,#lessonBoard'))return;heldPointer=e.pointerId;root.classList.add('xess-board-grabbing');},true);window.addEventListener('pointerup',e=>{if(e.button===0)release(e);},true);window.addEventListener('pointercancel',release,true);window.addEventListener('pointermove',e=>{if(heldPointer===e.pointerId&&!(e.buttons&1))release(e);},true);window.addEventListener('blur',()=>release());document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});})();
 
 
 /* Xess motion system. Animations never block moves or alter timers. */
