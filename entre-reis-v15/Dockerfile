@@ -12,6 +12,7 @@ RUN node coach-intros.js > /tmp/coach-intros.json && XESS_VOICE_SPLIT=1 OMP_NUM_
 FROM voice-base
 WORKDIR /app
 COPY . .
+RUN mkdir -p /tmp/xess-openings && for v in a b c d e; do curl --fail --location --retry 3 --max-time 60 https://raw.githubusercontent.com/lichess-org/chess-openings/48a8c0e733facfdc9a3723fe882e51ec28014074/$v.tsv -o /tmp/xess-openings/$v.tsv || exit 1; done && node compile-openings.js /tmp/xess-openings public/opening-book.json && rm -rf /tmp/xess-openings
 COPY --from=voice-build /prepared/previews ./public/coach-previews
 COPY --from=voice-build /prepared/intros ./coach-intro-audio
 ENV DATA_DIR=/data STOCKFISH_PATH=/usr/games/stockfish
