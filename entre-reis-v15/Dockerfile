@@ -4,6 +4,7 @@ RUN mkdir -p /opt/xess-voice && python3 -m venv /opt/xess-voice/venv && /opt/xes
 WORKDIR /app
 COPY . .
 RUN OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 /opt/xess-voice/venv/bin/python -u coach-voice.py --previews /app/public/coach-previews
+RUN XESS_VOICE_COMPACT=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 /opt/xess-voice/venv/bin/python -u coach-voice.py --compact-test
 ENV DATA_DIR=/data STOCKFISH_PATH=/usr/games/stockfish
 EXPOSE 3000
 CMD ["node","server.js"]
