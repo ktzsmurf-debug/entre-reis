@@ -498,3 +498,8 @@ html[data-theme=blue] :is(#board,#heroBoard,#trainingBoard,#puzzleBoard,#reviewB
 .brand .brand-mark{color:var(--text);width:30px;height:34px}.brand .xess-knight{width:30px;height:34px;display:block;flex:none}.brand .brand-label{font-size:26px!important;line-height:1!important;letter-spacing:-1.2px;font-weight:850!important;text-transform:none;color:var(--text)}.auth-emblem .xess-knight{width:72%;height:72%}
 @media(min-width:801px){body:not(.auth-route):not(.focus-mode)>header .brand,.practice-nav .brand{justify-content:flex-start;gap:7px;padding:4px 8px 14px}body:not(.auth-route):not(.focus-mode)>header .brand-label,.practice-nav .brand-label{display:inline}}
 @media(max-width:800px){.brand .xess-knight{width:26px;height:29px}.brand .brand-label{font-size:23px!important}}
+
+/* Xess wordmark: rounded, bold, title case; shared knight emblem. */
+.brand .brand-label{font-family:"Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif!important;font-weight:800!important;letter-spacing:-1.05px;text-transform:none!important}
+.lobby-mode-heading>span .xess-knight{display:block;width:26px;height:30px;flex:none;color:var(--text)}
+body.dark-mode .lobby-mode-heading>span .xess-knight{color:#fff}
