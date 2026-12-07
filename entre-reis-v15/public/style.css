@@ -493,3 +493,8 @@ html[data-theme=blue] :is(#board,#heroBoard,#trainingBoard,#puzzleBoard,#reviewB
 :is(#board,#heroBoard,#trainingBoard,#puzzleBoard,#reviewBoard,#appearancePreview) .square .piece{grid-area:1/1;object-fit:contain;align-self:center;justify-self:center}
 :is(#board,#heroBoard,#trainingBoard,#puzzleBoard,#reviewBoard,#appearancePreview) .square .piece.approved-art{width:100%;height:100%;max-width:100%;max-height:100%;filter:none}
 :is(#board,#trainingBoard) .square .premove-preview-piece.approved-art{width:100%;height:100%}
+
+/* XESS identity: approved knight traced from the original artwork, without a background. */
+.brand .brand-mark{color:var(--text);width:30px;height:34px}.brand .xess-knight{width:30px;height:34px;display:block;flex:none}.brand .brand-label{font-size:26px!important;line-height:1!important;letter-spacing:-1.2px;font-weight:850!important;text-transform:none;color:var(--text)}.auth-emblem .xess-knight{width:72%;height:72%}
+@media(min-width:801px){body:not(.auth-route):not(.focus-mode)>header .brand,.practice-nav .brand{justify-content:flex-start;gap:7px;padding:4px 8px 14px}body:not(.auth-route):not(.focus-mode)>header .brand-label,.practice-nav .brand-label{display:inline}}
+@media(max-width:800px){.brand .xess-knight{width:26px;height:29px}.brand .brand-label{font-size:23px!important}}
