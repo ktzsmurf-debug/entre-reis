@@ -442,3 +442,7 @@ body :is(button.primary,button.secondary,.auth-link,button.lobby-mode,.play-grid
 #settingsDialog .setting-row input[type="checkbox"]:checked{background-color:#327fd1!important;background-image:none!important}
 body.dark-mode #settingsDialog .setting-row input[type="checkbox"]:not(:checked){background-color:#777!important}
 body.dark-mode #settingsDialog .setting-row input[type="checkbox"]:checked{background-color:#327fd1!important}
+
+/* Hint visuals are independent of personal arrows and legal-move markers. */
+#puzzleBoard .square.puzzle-hint-source{outline:3px solid #46b3f1;outline-offset:-4px;background-image:linear-gradient(#46b3f155,#46b3f155),var(--texture,linear-gradient(transparent,transparent))}
+#puzzleBoard .puzzle-hint-arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:21;grid-area:1/1/-1/-1}
