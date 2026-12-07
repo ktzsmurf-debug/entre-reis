@@ -212,3 +212,10 @@ body.dark-mode .auth-error,body.dark-mode #profileMsg{color:#ffb6b6}
 body.dark-mode .danger-action{color:#ffb0b0!important;border-color:#a86060!important}
 body.dark-mode :is(button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible){outline-color:#dadada}
 body.dark-mode :is(.theme-choice,.piece-choice) span:not(.theme-sample):not(.theme-sample span){color:#fff}
+
+/* Sequential premove preview: only the real, validated move changes the game. */
+:is(#board,#trainingBoard) .square.premove-preview>.piece{visibility:hidden}
+:is(#board,#trainingBoard) .square .premove-preview-piece{display:block;width:96%;height:96%;grid-area:1/1;object-fit:contain;pointer-events:none;z-index:2;opacity:.78}
+:is(#board,#trainingBoard) .square.drag-source>.premove-preview-piece{opacity:0}
+:is(#board,#trainingBoard) .square.premove-mark:before{content:attr(data-premove-order);position:absolute;top:3px;right:3px;min-width:14px;padding:1px 3px;border-radius:3px;background:#a91831;color:#fff;font-size:clamp(8px,1.7cqw,11px);font-weight:800;line-height:1.2;z-index:7;pointer-events:none}
+#premoveInfo,#studyPremoveInfo{font-size:12px;overflow-wrap:anywhere;line-height:1.5}
