@@ -532,4 +532,4 @@ body.dark-mode .brand .brand-label .brand-x{text-shadow:-1px -1px 0 #191919,1px 
 
 /* Open hand over interactive chessboards; closed hand while the primary mouse button is held. */
 :is(#board,#trainingBoard,#puzzleBoard),:is(#board,#trainingBoard,#puzzleBoard) *{cursor:grab!important}
-:is(#board,#trainingBoard,#puzzleBoard):active,:is(#board,#trainingBoard,#puzzleBoard) :active,html.xess-board-grabbing,html.xess-board-grabbing *{cursor:grabbing!important}
+:is(#board,#trainingBoard,#puzzleBoard):active,:is(#board,#trainingBoard,#puzzleBoard) :active,html.xess-board-grabbing,html.xess-board-grabbing *,html.xess-board-grabbing :is(#board,#trainingBoard,#puzzleBoard),html.xess-board-grabbing :is(#board,#trainingBoard,#puzzleBoard) *{cursor:grabbing!important}
