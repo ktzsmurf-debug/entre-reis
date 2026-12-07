@@ -420,3 +420,9 @@ body.dark-mode #clubDialog{background:#080808}body.dark-mode .club-panel{backgro
 /* Illustrated transparent PNG icons: keep each card layout and click target intact. */
 .lobby-mode .mode-icon .mode-art{display:block;width:48px;height:48px;max-width:100%;object-fit:contain;flex:none;pointer-events:none;transition:transform .18s ease;filter:none}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.lobby-mode:hover .mode-art{transform:translateY(-2px) rotate(-3deg)}}
+
+/* Illustrated sidebar assets are shared by all cloned navigation rails. */
+:is(header,.practice-nav) nav .nav-symbol{display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;line-height:1}
+:is(header,.practice-nav) nav .nav-symbol .nav-art{display:block;width:25px;height:25px;object-fit:contain;pointer-events:none;filter:none;transition:transform .16s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){:is(header,.practice-nav) nav button:hover .nav-art{transform:translateY(-1px) rotate(-3deg)}}
+@media(max-width:800px){:is(header,.practice-nav) nav .nav-symbol{width:26px;height:26px}:is(header,.practice-nav) nav .nav-art{width:24px;height:24px}}
