@@ -352,3 +352,17 @@ body.dark-mode #clubDialog{background:#080808}body.dark-mode .club-panel{backgro
 /* Focus controls remain reachable without opening the full sidebar. */
 .focus-match-actions{display:none}.focus-mode .focus-match-actions,.training-screen.practice-focused .bot-match-actions{display:flex;flex-direction:column;gap:8px;position:absolute;left:calc(100% + 18px);top:50%;transform:translateY(-50%);width:154px}.focus-mode .board-column,.training-screen.practice-focused .board-column{position:relative}.focus-mode #game .clock,.training-screen.practice-focused .clock{order:-1;margin-left:0;margin-right:5px}.focus-mode #game .game-layout,.training-screen.practice-focused .game-layout{width:min(calc(100vw - 380px),calc(100dvh - 155px),1000px)}.focus-match-actions button,.bot-match-actions button{width:100%;white-space:normal;min-height:39px}.bot-match-actions{display:flex;gap:8px;margin:8px 0}.manual-clock-hint{font-size:12px;font-weight:650;color:var(--text);text-align:center;padding:5px 0}.clock:disabled{opacity:1;cursor:default}.clock.clock-press{cursor:pointer!important;outline:2px solid #80b64d;box-shadow:0 0 0 3px #80b64d33!important;color:var(--text)}.clock.clock-press:hover{filter:brightness(1.2)}
 @media(max-width:900px){.focus-mode #game .game-layout,.training-screen.practice-focused .game-layout{width:min(calc(100vw - 24px),calc(100dvh - 220px))}.focus-mode .focus-match-actions,.training-screen.practice-focused .bot-match-actions{position:static;transform:none;width:100%;flex-direction:row;justify-content:flex-end;margin:5px 0}.focus-match-actions button,.bot-match-actions button{width:auto;min-height:32px;font-size:11px}}
+
+/* Focus exit stays outside the board footer and visible even after game over. */
+.focus-mode #focusExit:not([hidden]),.training-screen.practice-focused .practice-focus-exit:not([hidden]){
+ position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:80;
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;min-height:38px;
+ padding:9px 13px;background:var(--panel);color:var(--text);border:1px solid var(--border);
+ border-radius:7px;font-size:13px;font-weight:750;white-space:nowrap;box-shadow:0 2px 8px #0003
+}
+.focus-mode #focusExit::before,.training-screen.practice-focused .practice-focus-exit::before{content:'⤢';font-size:17px;line-height:1}
+.focus-mode #focusExit:hover,.training-screen.practice-focused .practice-focus-exit:hover{filter:brightness(1.2)}
+@media(max-width:900px){
+ .focus-mode #game,.training-screen.practice-focused .training-shell{padding-top:46px}
+ .focus-mode #focusExit:not([hidden]),.training-screen.practice-focused .practice-focus-exit:not([hidden]){min-height:32px;font-size:12px;padding:6px 10px;top:max(7px,env(safe-area-inset-top))}
+}
