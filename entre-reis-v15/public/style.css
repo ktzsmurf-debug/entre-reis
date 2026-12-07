@@ -465,3 +465,10 @@ body.dark-mode #settingsDialog .setting-row input[type="checkbox"]:checked{backg
 #puzzleDialog.practice-focused .game-layout{width:min(100%,calc(100dvh - 105px),1000px)}
 @media(max-width:900px){#puzzleDialog:not(.practice-focused) .game-layout{grid-template-columns:minmax(0,1fr);gap:12px}#puzzleDialog:not(.practice-focused) .training-shell{max-width:680px}#puzzleDialog .puzzle-run-body{padding:14px}#puzzleDialog .puzzle-run-bottom{padding:12px 14px}}
 @media(prefers-reduced-motion:reduce){.puzzle-heart .heart-half,.heart-dust{animation:none!important;display:none!important}}
+
+/* A confirmed correct puzzle move gets its own green square and check badge. */
+#puzzleBoard .square.puzzle-solved,#puzzleBoard .square.puzzle-solved.last,body.hide-last-move #puzzleBoard .square.puzzle-solved.last{background-image:linear-gradient(#a8c987b5,#a8c987b5),var(--texture,linear-gradient(transparent,transparent));box-shadow:none;z-index:7}
+#puzzleBoard .square .puzzle-correct-badge{position:absolute;top:1%;right:1%;width:37%;height:37%;overflow:visible;z-index:9;pointer-events:none;filter:drop-shadow(0 1px 1px #0002);animation:puzzle-check-in .23s cubic-bezier(.2,.8,.3,1.15) both}
+@keyframes puzzle-check-in{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#puzzleBoard .square .puzzle-correct-badge{animation:none}}
+body.reduce-effects #puzzleBoard .square .puzzle-correct-badge{animation:none}
