@@ -620,3 +620,23 @@ body:not(.focus-mode) #game .online-game-panel,#trainingDialog.bot-mode:not(.pra
 }
 @media(min-width:761px) and (max-height:650px){#trainingDialog.bot-mode:not(.practice-focused) .bot-conversation>img{width:40px;height:46px}#trainingDialog.bot-mode:not(.practice-focused) .bot-conversation{padding:7px 10px}#trainingDialog.bot-mode:not(.practice-focused) .bot-speech{padding:7px 9px}.online-opponent-preview{padding:5px 10px}.online-opponent-preview>.avatar{width:32px;height:32px;flex-basis:32px}#game .online-game-panel #captured{display:none}#trainingDialog.bot-mode:not(.practice-focused) #botPanelControls .bot-extra-controls button{min-height:25px}#game .online-game-panel .statusline{padding:4px 10px}}
 @media(max-width:760px){#game .online-game-panel{height:auto;max-height:none;min-height:340px}#game .online-game-panel #history{height:130px}#onlineSocialPanel{max-height:250px}#trainingDialog.bot-mode:not(.practice-focused) .game-layout{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact portrait picker: same black animated tooltip used by role badges. */
+#lobbyBotLevel[hidden],#botLevel[hidden]{display:none!important}
+.bot-picker-trigger{width:100%;display:flex;align-items:center;gap:10px;min-height:58px;text-align:left;padding:5px 9px;border:1px solid var(--border);border-radius:6px}
+.bot-picker-trigger>img{width:49px;height:49px;object-fit:contain;object-position:center bottom;border-radius:4px;background:#ffffff0c}
+.bot-picker-trigger-label{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.bot-picker-trigger-label strong{font-size:14px;color:var(--text)}.bot-picker-trigger-label small{font-size:12px;color:var(--muted)}
+.bot-picker-trigger>svg{flex:none;color:var(--muted)}
+#botPickerDialog{width:min(92vw,510px);max-width:510px;max-height:calc(100dvh - 36px);padding:18px 20px;border:1px solid var(--border);border-radius:10px;overflow:auto;background:var(--panel);color:var(--text)}
+.bot-picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}.bot-picker-head h2{margin:0;font-size:21px;line-height:1.25}.bot-picker-head p{margin:4px 0 0;font-size:12px;color:var(--muted)}#closeBotPicker{display:grid;place-items:center;padding:5px;width:32px;min-height:32px;flex:none}
+.bot-picker-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:3px;overflow:visible}
+.bot-picker-card{position:relative;display:grid;place-items:end center;width:100%;min-width:0;aspect-ratio:1;border-radius:5px;padding:0;overflow:hidden;background:color-mix(in srgb,var(--panel) 83%,var(--text) 17%);border:1px solid transparent;cursor:pointer;isolation:isolate}
+.bot-picker-card img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;user-select:none}
+.bot-picker-card[aria-pressed=true]{border-color:#91b2c5;outline:2px solid #91b2c5;outline-offset:0;background:color-mix(in srgb,var(--panel) 68%,#779bb0 32%)}
+@media(hover:hover){.bot-picker-card:hover{scale:1.035;filter:brightness(1.1);border-color:#91b2c5}}
+.bot-picker-card:focus-visible{outline:2px solid #91b2c5;outline-offset:2px}
+.bot-picker-card[aria-pressed=true]::after{content:'✓';position:absolute;bottom:3px;right:3px;display:grid;place-items:center;width:17px;height:17px;font-size:11px;line-height:1;font-weight:900;color:#102027;background:#91b2c5;border-radius:50%;pointer-events:none}
+.bot-picker-selection{display:flex;align-items:center;gap:10px;margin-top:15px;padding-top:12px;border-top:1px solid var(--border)}.bot-picker-selection>img{width:48px;height:48px;object-fit:contain;border-radius:4px;background:#ffffff0b}.bot-picker-selection>div{flex:1;min-width:0;display:grid;gap:2px}.bot-picker-selection strong{font-size:14px}.bot-picker-selection small{font-size:12px;color:var(--muted)}#confirmBotPicker{width:auto;min-height:37px;padding:7px 13px}
+#trainingDialog.bot-mode #botPanelPortrait{object-fit:contain;object-position:center bottom;border-radius:4px}#trainingDialog.bot-mode #trainingBotAvatar .match-photo,#trainingDialog.bot-mode #botPanelIcon{object-fit:contain;object-position:center bottom}
+@media(max-width:420px){#botPickerDialog{padding:13px 12px}.bot-picker-grid{gap:5px}.bot-picker-head h2{font-size:18px}.bot-picker-selection>img{width:40px;height:40px}.bot-picker-selection{gap:7px}}
+@media(prefers-reduced-motion:reduce){.bot-picker-card{transition:none!important;scale:1!important}}body.reduce-effects .bot-picker-card{transition:none!important;scale:1!important}
