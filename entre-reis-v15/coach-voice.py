@@ -6,6 +6,8 @@ import os
 import sys
 import wave
 import resource
+import gc
+import ctypes
 
 import numpy as np
 import onnxruntime as ort
@@ -30,7 +32,7 @@ PROFILES = {
 }
 MODEL_DIR = os.environ.get("XESS_VOICE_MODEL_DIR", "/opt/xess-voice")
 options = ort.SessionOptions()
-options.intra_op_num_threads = 2
+options.intra_op_num_threads = 1 if os.environ.get('XESS_VOICE_COMPACT') == '1' else 2
 options.inter_op_num_threads = 1
 options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
 options.enable_cpu_mem_arena = False
@@ -91,7 +93,42 @@ def synthesize(coach, text):
     voice, speed = voices[coach]
     if not isinstance(text, str) or not 0 < len(text) <= 800:
         raise ValueError("Invalid narration length")
-    samples, rate = engine.create(text, voice=voice, speed=speed, lang="pt-br")
+    if model_name.endswith("int8.onnx"):
+        # Limit *phonemes*, not written characters: long input makes the model
+        # allocate disproportionately large intermediate tensors.
+        phonemes = engine.tokenizer.phonemize(text, lang="pt-br")
+        chunks = []
+        remaining = phonemes.strip()
+        while remaining:
+            if len(remaining) <= 60:
+                chunks.append(remaining)
+                break
+            cut = max(remaining.rfind(mark, 15, 60) for mark in ".!?;,:")
+            if cut >= 15:
+                cut += 1
+            else:
+                cut = remaining.rfind(" ", 12, 60)
+            if cut <= 0:
+                cut = 60
+            chunks.append(remaining[:cut].strip())
+            remaining = remaining[cut:].strip()
+        parts = []
+        for chunk in chunks:
+            if not chunk:
+                continue
+            part, rate = engine.create(chunk, voice=voice, speed=speed, is_phonemes=True)
+            part = np.asarray(part, dtype=np.float32).reshape(-1)
+            parts.append(part)
+            pause = .14 if chunk[-1:] in ".!?" else .06
+            parts.append(np.zeros(int(rate*pause), dtype=np.float32))
+            gc.collect()
+            try:
+                ctypes.CDLL("libc.so.6").malloc_trim(0)
+            except Exception:
+                pass
+        samples = np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
+    else:
+        samples, rate = engine.create(text, voice=voice, speed=speed, lang="pt-br")
     samples = master_audio(samples, rate)
     if not samples.size or not np.isfinite(samples).all() or np.max(np.abs(samples)) < .0001:
         raise ValueError("No audible audio")
@@ -103,6 +140,15 @@ def synthesize(coach, text):
             wav.setframerate(int(rate))
             wav.writeframes(pcm.tobytes())
         return buffer.getvalue()
+
+if len(sys.argv) == 2 and sys.argv[1] == "--compact-test":
+    for coach in ("marcos", "alice"):
+        audio = synthesize(coach, "O bispo aponta para a casa f sete. Observe a segurança do rei e a disputa pelo centro. O adversário pode desenvolver o cavalo e defender seu peão. Não ataque antes de coordenar suas peças.")
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        print("Compact narration verified:", coach, len(audio), "bytes; peak RSS KiB:", peak, flush=True)
+        if peak > 850000:
+            raise RuntimeError("Compact narration exceeds production memory budget")
+    sys.exit(0)
 
 if len(sys.argv) == 3 and sys.argv[1] == "--previews":
     os.makedirs(sys.argv[2], exist_ok=True)
