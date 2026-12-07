@@ -32,7 +32,7 @@ html[data-theme=marble],[data-sample=marble]{--light:#f4f1e9;--dark:#5e6471;--te
 .play-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px;max-width:480px}.play-grid button{display:grid;grid-template-columns:38px 1fr;text-align:left;gap:0 10px;padding:12px 14px;border:1px solid var(--border);background:var(--panel);color:var(--text);min-height:76px;box-shadow:0 4px 12px #2461a008}.play-grid button span{grid-row:span 2;font-size:32px;line-height:1.45;color:var(--green)}.play-grid button small{font-size:11px;color:var(--muted);font-weight:500}.play-grid button:hover{border-color:#327fc7;transform:translateY(-1px)}.play-grid button:active{transform:scale(.98)}.full-profile{width:min(95vw,720px)}.rating-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:14px 0}.rating-grid>div{padding:12px;background:#eaf4ff;border:1px solid #cfe3f6;border-radius:12px;color:#173b62}.rating-grid small,.rating-grid strong{display:block}.rating-grid strong{font-size:24px;font-variant-numeric:tabular-nums}.full-profile canvas{width:100%;max-height:180px;background:#f9fcff;border-radius:8px}.full-profile #fullHistory{max-height:280px;overflow:auto}.player .avatar{width:42px;height:42px;flex:0 0 42px;overflow:hidden}.player .avatar img{width:34px;height:34px;max-width:100%;max-height:100%;object-fit:contain}.player .avatar .match-photo{object-fit:cover}.lobby .intro .hero-board{max-width:250px}.feature-strip[hidden]{display:none!important}@media(max-width:420px){.play-grid button{padding:8px;grid-template-columns:26px 1fr;gap:0 5px}.play-grid button span{font-size:24px}.play-grid button strong{font-size:12px}} 
 
 /* Pending premoves: red origin and destination, separate from analysis annotations. */
-#board .square.premove-mark,#board .square.premove-source{background-image:linear-gradient(#e22d475c,#e22d475c),var(--texture,linear-gradient(transparent,transparent));box-shadow:inset 0 0 0 3px #c8233d99;}#board .square.premove-source{box-shadow:inset 0 0 0 3px #b81634;}
+#board .square.premove-mark,#board .square.premove-source{background-image:linear-gradient(#e22d475c,#e22d475c),var(--texture,linear-gradient(transparent,transparent));box-shadow:none;}#board .square.premove-source{box-shadow:none;}
 
 /* Training screens use the online game's board-column and sidebar layout. */
 dialog.training-screen{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;padding:24px 26px;overflow:auto;background:var(--bg);color:var(--text)}
@@ -62,7 +62,7 @@ html[data-theme=classic-green],[data-sample=classic-green]{--light:#eeeed2;--dar
 :is(#board,.practice-board) .square.drag-hover{box-shadow:inset 0 0 0 3px #f5f4e1bb;background-color:var(--light);background-image:none}
 :is(#board,.practice-board) .square.drag-hover.dark{background-color:var(--dark)}
 :is(#board,.practice-board) .square.king-check{background-image:radial-gradient(ellipse at center,#f0003570,transparent 85%),var(--texture,linear-gradient(transparent,transparent))}
-#board .square.premove-mark,#board .square.premove-source{background-image:linear-gradient(#e22d4780,#e22d4780),var(--texture,linear-gradient(transparent,transparent));box-shadow:inset 0 0 0 2px #c8233d99}
+#board .square.premove-mark,#board .square.premove-source{background-image:linear-gradient(#e22d4780,#e22d4780),var(--texture,linear-gradient(transparent,transparent));box-shadow:none;}
 #board .square.annotated{box-shadow:inset 0 0 0 5px #e5823d}
 #game .sidebar,.training-screen .sidebar{margin-top:0;max-height:calc(var(--match-board-size) + 90px);padding:16px;border-radius:8px;box-shadow:none;scrollbar-width:thin;overflow:auto}
 #game .sidebar .history,.training-screen .sidebar .history{height:clamp(128px,calc(var(--match-board-size)*.32),240px);padding:0;border-radius:3px}
@@ -87,7 +87,7 @@ html[data-theme=classic-green],[data-sample=classic-green]{--light:#eeeed2;--dar
 /* Match and practice overlays are above the piece animation layers. */
 :is(#board,.practice-board) .annotation-layer{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;grid-area:1/1/-1/-1}
 :is(#board,.practice-board) .square.annotated{box-shadow:inset 0 0 0 5px #e5823d!important}
-#trainingBoard .square.premove-mark,#trainingBoard .square.premove-source{background-image:linear-gradient(#e22d4780,#e22d4780),var(--texture,linear-gradient(transparent,transparent));box-shadow:inset 0 0 0 2px #c8233d99}
+#trainingBoard .square.premove-mark,#trainingBoard .square.premove-source{background-image:linear-gradient(#e22d4780,#e22d4780),var(--texture,linear-gradient(transparent,transparent));box-shadow:none;}
 #studyPremoveInfo:empty{display:none}
 
 /* Dedicated authentication routes and local image framing. */
@@ -707,3 +707,6 @@ body:not(.focus-mode) #game .online-game-panel,#trainingDialog.bot-mode:not(.pra
 @media(prefers-reduced-motion:reduce){#matchExitDialog[open]{animation:none}}
 
 #board,#trainingBoard{position:relative}.board-motion-overlay{position:absolute!important;display:block!important;object-fit:contain;pointer-events:none;z-index:19;max-width:none!important;max-height:none!important;margin:0!important;opacity:1!important;grid-area:auto!important;will-change:transform}
+
+/* Flat red premove and yellow move highlights, without inner borders. */
+:is(#board,#trainingBoard,#puzzleBoard,#lessonBoard,#reviewBoard,#appearancePreview) .square:is(.last,.selected,.premove-mark,.premove-source):not(.annotated):not(.king-check):not(.king-mate):not(.puzzle-hint-source):not(.learning-hint-source):not(.learning-hint-target){box-shadow:none;outline:none;}
