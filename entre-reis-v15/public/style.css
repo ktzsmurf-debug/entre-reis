@@ -843,3 +843,5 @@ img.profile-rating-icon{width:36px;height:36px;object-fit:contain;flex:none;disp
 @media(max-width:600px){#reviewDialog:is([data-archive-state=loading],[data-archive-state=error]){--review-rail-width:52px}#reviewDialog .review-loading-brand .brand-mark,#reviewDialog .review-loading-brand .xess-knight{width:65px;height:72px}#reviewDialog .review-loading-brand .brand-label{margin-left:-22px;font-size:46px!important}.review-loading-piece{opacity:.08}}
 @media(prefers-reduced-motion:reduce){#reviewDialog .review-loading-brand,#reviewDialog .review-loading-art *,#reviewDialog .review-loading-bar>div{animation:none!important;transition:none!important}}
 body.reduce-effects #reviewDialog :is(.review-loading-brand,.review-loading-art *,.review-loading-bar>div){animation:none!important;transition:none!important}
+
+#reviewBoard .review-capture-ghost{position:absolute!important;display:block!important;object-fit:contain;pointer-events:none;z-index:17;max-width:none!important;max-height:none!important;margin:0!important;grid-area:auto!important}#reviewBoard .board-motion-overlay{z-index:19}
