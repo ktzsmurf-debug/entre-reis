@@ -1,6 +1,6 @@
 /* Local appearance settings and capture FX. */
 const themes=[['blue','Azul claro'],['emerald','Esmeralda'],['classic-green','Verde clássico'],['wood','Madeira'],['walnut','Nogueira'],['metal','Metal escovado'],['slate','Grafite'],['purple','Lavanda'],['rose','Rosa antigo'],['marble','Mármore'],['neon','Neon'],['custom','Personalizado']];
-const sets=[['solid','Minimalista'],['outline','Contorno']];
+const sets=[['solid','Minimalista'],['outline','Contorno'],...(window.ERApprovedPieces?.sets||[])];
 const root=document.documentElement;
 function getPref(k,f){return localStorage.getItem('er-'+k)||f;}
 function pref(k,v){localStorage.setItem('er-'+k,String(v));}
