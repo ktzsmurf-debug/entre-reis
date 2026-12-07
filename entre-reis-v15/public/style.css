@@ -710,3 +710,6 @@ body:not(.focus-mode) #game .online-game-panel,#trainingDialog.bot-mode:not(.pra
 
 /* Flat red premove and yellow move highlights, without inner borders. */
 :is(#board,#trainingBoard,#puzzleBoard,#lessonBoard,#reviewBoard,#appearancePreview) .square:is(.last,.selected,.premove-mark,.premove-source):not(.annotated):not(.king-check):not(.king-mate):not(.puzzle-hint-source):not(.learning-hint-source):not(.learning-hint-target){box-shadow:none;outline:none;}
+
+/* Two dedicated academy coaches. */
+.coach-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:320px;gap:12px}.coach-grid .coach-card{width:100%}
