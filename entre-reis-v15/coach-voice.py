@@ -1,4 +1,4 @@
-"""Neural Brazilian Portuguese narration for the ten Xess coaches."""
+"""Neural Brazilian Portuguese narration for André and Yasmin."""
 import base64
 import io
 import json
@@ -14,21 +14,11 @@ import onnxruntime as ort
 from scipy import signal, ndimage
 from kokoro_onnx import Kokoro
 
-# Distinct style vectors, not pitch-shifted browser voices. The Portuguese
-# phonemizer is always used, including when another timbre is blended in.
-# Ten separate dominant speaker embeddings; Portuguese phonemes in every voice.
-# (dominant speaker, supporting Portuguese speaker, dominant weight, pace).
+# Keep the Brazilian Portuguese speaker dominant for natural pronunciation;
+# retain separate male and female voices and distinct pacing.
 PROFILES = {
-    "marcos": ("pm_santa", "pm_santa", 1.0, .94),
-    "daniel": ("pm_alex", "pm_alex", 1.0, 1.02),
-    "hugo": ("am_onyx", "pm_santa", .78, .91),
-    "andre": ("bm_george", "pm_santa", .75, .87),
-    "caio": ("am_puck", "pm_alex", .80, 1.10),
-    "alice": ("pf_dora", "pf_dora", 1.0, .95),
-    "beatriz": ("af_bella", "pf_dora", .80, 1.02),
-    "laura": ("bf_emma", "pf_dora", .76, .88),
-    "yasmin": ("if_sara", "pf_dora", .80, .98),
-    "isabela": ("af_nova", "pf_dora", .82, 1.09),
+    "andre": ("pm_santa", "bm_george", .78, .91),
+    "yasmin": ("pf_dora", "if_sara", .72, 1.02),
 }
 MODEL_DIR = os.environ.get("XESS_VOICE_MODEL_DIR", "/opt/xess-voice")
 options = ort.SessionOptions()
@@ -93,23 +83,24 @@ def synthesize(coach, text):
     voice, speed = voices[coach]
     if not isinstance(text, str) or not 0 < len(text) <= 800:
         raise ValueError("Invalid narration length")
-    if model_name.endswith("int8.onnx"):
+    if model_name.endswith("int8.onnx") or os.environ.get("XESS_VOICE_SPLIT") == "1":
         # Limit *phonemes*, not written characters: long input makes the model
         # allocate disproportionately large intermediate tensors.
         phonemes = engine.tokenizer.phonemize(text, lang="pt-br")
+        limit = 60 if model_name.endswith('int8.onnx') else 95
         chunks = []
         remaining = phonemes.strip()
         while remaining:
-            if len(remaining) <= 60:
+            if len(remaining) <= limit:
                 chunks.append(remaining)
                 break
-            cut = max(remaining.rfind(mark, 15, 60) for mark in ".!?;,:")
+            cut = max(remaining.rfind(mark, 15, limit) for mark in ".!?;,:")
             if cut >= 15:
                 cut += 1
             else:
-                cut = remaining.rfind(" ", 12, 60)
+                cut = remaining.rfind(" ", 12, limit)
             if cut <= 0:
-                cut = 60
+                cut = limit
             chunks.append(remaining[:cut].strip())
             remaining = remaining[cut:].strip()
         parts = []
@@ -118,8 +109,21 @@ def synthesize(coach, text):
                 continue
             part, rate = engine.create(chunk, voice=voice, speed=speed, is_phonemes=True)
             part = np.asarray(part, dtype=np.float32).reshape(-1)
+            # Smooth segment boundaries and remove excessive silence, without
+            # cutting speech onsets. Word-boundary segments remain intelligible.
+            if part.size:
+                level = max(float(np.max(np.abs(part))) * .008, .00008)
+                nonquiet = np.flatnonzero(np.abs(part) > level)
+                if nonquiet.size:
+                    margin = int(rate*.035)
+                    part = part[max(0,int(nonquiet[0])-margin):min(part.size,int(nonquiet[-1])+margin+1)].copy()
+                fade = min(int(rate*.008), len(part)//2)
+                if fade:
+                    ramp = np.linspace(0,1,fade,dtype=np.float32)
+                    part[:fade] *= ramp
+                    part[-fade:] *= ramp[::-1]
             parts.append(part)
-            pause = .14 if chunk[-1:] in ".!?" else .06
+            pause = .16 if chunk[-1:] in ".!?" else .085 if chunk[-1:] in ",;:" else .022
             parts.append(np.zeros(int(rate*pause), dtype=np.float32))
             gc.collect()
             try:
@@ -142,7 +146,7 @@ def synthesize(coach, text):
         return buffer.getvalue()
 
 if len(sys.argv) == 2 and sys.argv[1] == "--compact-test":
-    for coach in ("marcos", "alice"):
+    for coach in ("andre", "yasmin"):
         audio = synthesize(coach, "O bispo aponta para a casa f sete. Observe a segurança do rei e a disputa pelo centro. O adversário pode desenvolver o cavalo e defender seu peão. Não ataque antes de coordenar suas peças.")
         peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         print("Compact narration verified:", coach, len(audio), "bytes; peak RSS KiB:", peak, flush=True)
@@ -152,15 +156,27 @@ if len(sys.argv) == 2 and sys.argv[1] == "--compact-test":
 
 if len(sys.argv) == 3 and sys.argv[1] == "--previews":
     os.makedirs(sys.argv[2], exist_ok=True)
-    names = {"marcos":"Marcos","daniel":"Daniel","hugo":"Hugo","andre":"André","caio":"Caio","alice":"Alice","beatriz":"Beatriz","laura":"Laura","yasmin":"Yasmin","isabela":"Isabela"}
+    names = {"andre":"André","yasmin":"Yasmin"}
     for coach, name in names.items():
         audio = synthesize(coach, "Olá! Eu sou "+name+". Vamos aprender xadrez juntos. Vou explicar a ideia por trás de cada lance.")
         with open(os.path.join(sys.argv[2], coach+".wav"), "wb") as f:
             f.write(audio)
         print("Voice verified:", coach, len(audio), "bytes; peak RSS KiB:", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, flush=True)
     # Verify a longer, real lesson-style narration as well as previews.
-    lesson_audio = synthesize("marcos", "As brancas desenvolvem o cavalo de gê um para efe três. Esse lance pressiona o peão central adversário, prepara o roque e ajuda a controlar o centro. Observe também a segurança do rei antes de iniciar um ataque.")
+    lesson_audio = synthesize("andre", "As brancas desenvolvem o cavalo de gê um para efe três. Esse lance pressiona o peão central adversário, prepara o roque e ajuda a controlar o centro. Observe também a segurança do rei antes de iniciar um ataque.")
     print("Lesson narration verified:", len(lesson_audio), "bytes; peak RSS KiB:", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, flush=True)
+    sys.exit(0)
+
+if len(sys.argv) == 4 and sys.argv[1] == "--intro-cache":
+    with open(sys.argv[2], encoding="utf-8") as f:
+        jobs = json.load(f)
+    os.makedirs(sys.argv[3], exist_ok=True)
+    for job in jobs:
+        audio = synthesize(job["coach"], job["text"])
+        with open(os.path.join(sys.argv[3], job["key"]+".wav"), "wb") as f:
+            f.write(audio)
+        print("Academy intro verified:", job["coach"], job["lesson"], len(audio), flush=True)
+    print("Academy introductions ready:", len(jobs), flush=True)
     sys.exit(0)
 
 print(json.dumps({"ready": True}), flush=True)
