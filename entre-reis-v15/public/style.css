@@ -37,3 +37,49 @@ html[data-theme=marble],[data-sample=marble]{--light:#f4f1e9;--dark:#5e6471;--te
 /* Training screens use the online game's board-column and sidebar layout. */
 dialog.training-screen{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;padding:24px 26px;overflow:auto;background:var(--bg);color:var(--text)}
 .training-screen::backdrop{background:var(--bg)}.training-shell{max-width:1100px;margin:auto}.training-screen .game-layout{grid-template-columns:minmax(0,660px) minmax(285px,1fr);gap:26px}.training-screen .game-head h1{font-size:32px}.training-screen .practice-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%!important;max-width:none!important;margin:0;aspect-ratio:1;position:relative;container-type:inline-size;overflow:hidden;border-radius:10px;box-shadow:0 10px 30px #244d8020;touch-action:none;user-select:none}.practice-board .square.occupied{cursor:grab}.practice-board .square.drag-source .piece{opacity:0}.practice-board .square.drag-hover{box-shadow:inset 0 0 0 4px #2774b9}.practice-board .square.king-check{background-image:radial-gradient(ellipse at center,#e0002055,transparent 80%),var(--texture,linear-gradient(transparent,transparent))}.practice-board .square.king-mate{background-image:radial-gradient(ellipse at center,#e0002070,transparent 85%),var(--texture,linear-gradient(transparent,transparent))}.training-screen .statusline p{margin:0;color:var(--text)}.practice-avatar img{width:100%;height:100%;object-fit:contain}.practice-clock{font-size:21px}.training-screen .sidebar>button{margin:7px 0}.training-screen .practice-focus-status{display:none;margin-right:auto}.training-screen.practice-focused .game-head,.training-screen.practice-focused .sidebar{display:none!important}.training-screen.practice-focused .game-layout{display:block;width:min(100%,calc(100dvh - 180px),1000px);margin:auto}.training-screen.practice-focused .practice-focus-status{display:block}.practice-drag-ghost{position:fixed;pointer-events:none;z-index:10000;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 7px 7px #17283e44)}@media(max-width:760px){dialog.training-screen{padding:12px}.training-screen .game-layout{grid-template-columns:minmax(0,1fr);gap:12px}.training-screen .game-head h1{font-size:25px}.training-screen .sidebar{max-height:none}.training-screen.practice-focused .game-layout{width:min(100%,calc(100dvh - 150px))}}
+/* Compact classic board presentation, shared by live games and training. */
+html[data-theme=classic-green],[data-sample=classic-green]{--light:#eeeed2;--dark:#769656;--texture:none}
+#game,.training-shell{--match-board-size:min(660px,max(320px,calc(100dvh - 205px)));max-width:1160px;margin-inline:auto}
+#game .game-layout,.training-screen .game-layout{grid-template-columns:minmax(0,var(--match-board-size)) minmax(285px,340px);justify-content:center;gap:20px;align-items:start}
+#game .game-head,.training-screen .game-head{max-width:calc(var(--match-board-size) + 360px);margin:0 auto 5px;gap:8px}
+#game .game-head h1,.training-screen .game-head h1{font-size:23px;letter-spacing:-.5px;margin:2px 0 5px}
+#game .game-head .eyebrow,.training-screen .game-head .eyebrow{font-size:10px;letter-spacing:1.4px}
+#game .player,.training-screen .player{padding:0;margin:7px 0;min-height:40px;gap:8px}
+#game .player .avatar,.training-screen .player .avatar{width:40px;height:40px;flex-basis:40px;border-radius:4px}
+#game .player strong,.training-screen .player strong{font-size:14px;line-height:1.15}
+#game .player small,.training-screen .player small{font-size:11px;line-height:1.3}
+#game .clock,.training-screen .clock{font-size:23px;min-width:94px;padding:4px 10px;border-radius:5px}
+#board,.training-screen .practice-board{border-radius:3px;box-shadow:none;outline:0;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;isolation:isolate}
+:is(#board,.practice-board) .square{min-height:0;min-width:0;overflow:visible;touch-action:none;border-radius:0}
+:is(#board,.practice-board) .square .piece{width:96%;height:96%;max-width:100%;max-height:100%;object-fit:contain;grid-area:1/1;pointer-events:none;transform-origin:center}
+:is(#board,.practice-board) .square:hover{box-shadow:none}
+:is(#board,.practice-board) .square .coord{font-size:clamp(10px,2.5cqw,15px);line-height:1;font-weight:700;pointer-events:none;color:var(--dark);z-index:3}
+:is(#board,.practice-board) .square.dark .coord{color:var(--light)}
+:is(#board,.practice-board) .square.last{background-image:linear-gradient(#d0dc486f,#d0dc486f),var(--texture,linear-gradient(transparent,transparent));box-shadow:none}
+:is(#board,.practice-board) .square.selected{background-image:linear-gradient(#e0df4d80,#e0df4d80),var(--texture,linear-gradient(transparent,transparent));box-shadow:none}
+:is(#board,.practice-board) .square.target:after{width:31%;height:auto;aspect-ratio:1;background:#17241840;border:0;pointer-events:none}
+:is(#board,.practice-board) .square.target.occupied:after{width:94%;height:auto;background:transparent;border:5px solid #17241845;box-sizing:border-box}
+:is(#board,.practice-board) .square.drag-hover{box-shadow:inset 0 0 0 3px #f5f4e1bb;background-color:var(--light);background-image:none}
+:is(#board,.practice-board) .square.drag-hover.dark{background-color:var(--dark)}
+:is(#board,.practice-board) .square.king-check{background-image:radial-gradient(ellipse at center,#f0003570,transparent 85%),var(--texture,linear-gradient(transparent,transparent))}
+#board .square.premove-mark,#board .square.premove-source{background-image:linear-gradient(#e22d4780,#e22d4780),var(--texture,linear-gradient(transparent,transparent));box-shadow:inset 0 0 0 2px #c8233d99}
+#board .square.annotated{box-shadow:inset 0 0 0 5px #e5823d}
+#game .sidebar,.training-screen .sidebar{margin-top:0;max-height:calc(var(--match-board-size) + 90px);padding:16px;border-radius:8px;box-shadow:none;scrollbar-width:thin;overflow:auto}
+#game .sidebar .history,.training-screen .sidebar .history{height:clamp(128px,calc(var(--match-board-size)*.32),240px);padding:0;border-radius:3px}
+#game .sidebar .chat{height:90px;padding:8px}
+#game .move-row,.training-screen .move-row{grid-template-columns:38px 1fr 1fr;padding:6px 8px;font-weight:600}
+#game .move-row:nth-child(even),.training-screen .move-row:nth-child(even){background:#7891ad12}
+#game .sidebar h3,.training-screen .sidebar h3{font-size:14px}
+#game .board-footer,.training-screen .board-footer{min-height:30px}
+.drag-ghost,.practice-drag-ghost{transform:translate(-50%,-50%);filter:none;animation:none;will-change:left,top}
+.drag-ghost-return{transition:left 130ms cubic-bezier(.22,.75,.3,1),top 130ms cubic-bezier(.22,.75,.3,1)}
+.focus-mode #game .game-layout,.training-screen.practice-focused .game-layout{display:block;width:min(calc(100vw - 24px),calc(100dvh - 135px),1000px);margin:auto}
+.focus-mode #game{max-width:none}
+.dark-mode{background:#302e2b;--bg:#302e2b;--panel:#252422;--text:#f0efed;--muted:#b6b4b0;--border:#46433e}
+.dark-mode header{background:#262522}
+.dark-mode .history{background:#22211f;color:var(--text)}
+.dark-mode .clock,.dark-mode .avatar{background:#3a3835;color:#eee;border-color:var(--border)}
+.dark-mode .clock.active{background:#e8e7e2;color:#282725}
+.dark-mode .secondary{background:#3b3936;border-color:#494642;color:#f0efed}
+@media(max-width:800px){#game,.training-shell{--match-board-size:100%}#game .game-layout,.training-screen .game-layout{grid-template-columns:minmax(0,1fr);gap:12px}#game .game-head,.training-screen .game-head{max-width:100%}#game .sidebar,.training-screen .sidebar{max-height:none}#game .game-head h1,.training-screen .game-head h1{font-size:20px}#game .sidebar .history,.training-screen .sidebar .history{height:155px}.focus-mode #game .game-layout,.training-screen.practice-focused .game-layout{width:min(100%,calc(100dvh - 130px))}}
+@media(prefers-reduced-motion:reduce){.drag-ghost-return{transition:none}}
