@@ -18,7 +18,7 @@ function catalog(){
  if(!host.childElementCount)host.append(node('p','learning-empty','Nenhuma aula encontrada.'));
 }
 function home(){pause();XessCoach.stop();lesson=null;$('learningHome').hidden=false;$('learningLesson').hidden=true;catalog();dialog.scrollTop=0;}
-window.openLearning=function(){if(dialog.open){home();return;}returnPath=location.pathname==='/treinar'?'/'+location.search:location.pathname+location.search;dialog.showModal();if(location.pathname!=='/treinar')history.replaceState(history.state,'','/treinar'+location.search);home();};
+window.openLearning=function(){if(dialog.open){home();return;}returnPath=location.pathname==='/treinar'?'/'+location.search:location.pathname+location.search;dialog.showModal();if(location.pathname!=='/treinar')history.replaceState(history.state,'','/treinar'+location.search);home();window.XessModeTransition?.show(dialog,'Academia Xess');};
 function openLesson(l){lesson=l;$('learningHome').hidden=true;$('learningLesson').hidden=false;$('lessonCategory').textContent=l.category+' · '+l.level;$('lessonTitle').textContent=l.title;$('lessonSubtitle').textContent=l.subtitle;$('lessonGoalsList').replaceChildren(...l.goals.map(g=>node('li','',g)));setTab('study');dialog.scrollTop=0;}
 function pause(stopVoice=true){auto=false;epoch++;clearTimeout(timer);timer=null;if(stopVoice){XessCoach.stop();XessCoach.cancelPrepared();}clearDrag();if(lesson&&tab==='study')paintAuto();}
 function paintAuto(){const b=$('lessonAuto');b.hidden=tab!=='study';b.textContent=auto?'Ⅱ Pausar aula':studyIndex>=lesson.demo.length?'↻ Reassistir aula':'▶ Reproduzir aula';b.setAttribute('aria-pressed',String(auto));}
