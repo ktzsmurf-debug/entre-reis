@@ -70,8 +70,58 @@ for(const id of ['myName','myPiece'])bindProfileLink($(id),()=>window.currentPro
    inside it instead of making background controls appear clickable. */
 const siteHeader=document.querySelector('body > header');
 for(const b of siteHeader.querySelectorAll('nav button')){b.setAttribute('aria-label',b.textContent.trim());b.title=b.textContent.trim();}
-function addTrainingNavigation(dialog){const rail=document.createElement('aside');rail.className='practice-nav';rail.setAttribute('aria-label','Menu principal');const brand=siteHeader.querySelector('.brand').cloneNode(true);brand.href='#';brand.onclick=e=>{e.preventDefault();dialog.close();$('navPlay').click();};rail.append(brand);const nav=document.createElement('nav');for(const original of siteHeader.querySelectorAll('nav button[id]')){const item=original.cloneNode(true),target=original.id;item.removeAttribute('id');item.dataset.navTarget=target;item.setAttribute('aria-label',original.textContent.trim());item.title=original.textContent.trim();item.classList.toggle('nav-active',target===(dialog.id==='puzzleDialog'?'navPuzzles':'navTraining'));item.onclick=()=>{if(target==='navPlay'){dialog.close();$('navPlay').click();return;}if(target==='navTraining'&&dialog.id==='learningDialog')return;if(target==='navTraining'&&dialog.id==='trainingDialog'){if($('trainingMode').value==='bot'&&!studyStatus().done&&study.length>1&&!confirm('Sair da partida contra o bot?'))return;dialog.close();openLearning();return;}if(target==='navPuzzles'&&dialog.id==='puzzleDialog')return;if(target==='navTraining'||target==='navPuzzles'){dialog.close();if(target==='navTraining')$('trainingMode').value='free';$(target).click();return;}$(target).click();};nav.append(item);}rail.append(nav);const bottom=document.createElement('div');bottom.className='nav-bottom';rail.append(bottom);function sync(){bottom.replaceChildren();if(window.currentProfile){const b=$('navAccountButton').cloneNode(true);b.removeAttribute('id');for(const item of b.querySelectorAll('[id]'))item.removeAttribute('id');b.className='secondary rail-account';b.title=window.currentProfile.nickname;b.onclick=()=>showFullProfile();bottom.append(b);}else{const auth=$('headerAuth').cloneNode(true);auth.removeAttribute('id');auth.hidden=false;bottom.append(auth);}}sync();const observer=new MutationObserver(sync);observer.observe($('navAccountButton'),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['src','hidden']});observer.observe($('navAccount'),{attributes:true,attributeFilter:['hidden']});dialog.prepend(rail);}
+/* Central, accessible confirmation before leaving an active match. */
+const matchExitDialog=$('matchExitDialog');
+let matchExitRequest=null,matchExitBusy=false;
+function activeMatch(kind){
+ if(kind==='bot')return $('trainingDialog').open&&$('trainingMode').value==='bot'&&!studyStatus().done;
+ return !!(state?.ready&&!state.status?.done&&!$('game').hidden);
+}
+function closePracticePage(dialog,after=()=>{}){
+ if(dialog.id==='trainingDialog'&&activeMatch('bot')){requestMatchExit('bot',()=>{dialog.close();after();});return;}
+ dialog.close();after();
+}
+function requestMatchExit(kind,after){
+ if(matchExitBusy||matchExitDialog.open)return;
+ if(!activeMatch(kind)){after();return;}
+ matchExitRequest={kind,after,code:kind==='online'?state.code:null,round:kind==='online'?state.round:null,epoch:kind==='bot'?studyEpoch:null};
+ $('matchExitTitle').textContent='Sair da partida?';
+ $('matchExitMessage').textContent='Se você sair agora, a partida será encerrada por abandono e não poderá voltar para ela.';
+ $('matchExitDetail').textContent=kind==='online'?'Seu adversário vencerá. Se a partida for ranqueada, seu Elo poderá ser afetado.':'O progresso desta partida contra o bot será perdido.';
+ $('matchExitError').textContent='';
+ $('matchExitConfirm').disabled=false;$('matchExitCancel').disabled=false;
+ matchExitDialog.showModal();$('matchExitCancel').focus();
+}
+function cancelMatchExit(){if(matchExitBusy)return;matchExitRequest=null;matchExitDialog.close();}
+$('matchExitCancel').onclick=cancelMatchExit;
+matchExitDialog.addEventListener('cancel',e=>{e.preventDefault();cancelMatchExit();});
+matchExitDialog.addEventListener('close',()=>{if(!matchExitBusy)matchExitRequest=null;});
+$('matchExitConfirm').onclick=async()=>{
+ const req=matchExitRequest;if(!req||matchExitBusy)return;
+ if(req.kind==='online'&&state&&(state.code!==req.code||state.round!==req.round)){cancelMatchExit();return;}
+ if(req.kind==='bot'&&studyEpoch!==req.epoch&&activeMatch('bot')){cancelMatchExit();return;}
+ matchExitBusy=true;$('matchExitConfirm').disabled=$('matchExitCancel').disabled=true;$('matchExitConfirm').textContent='Saindo…';$('matchExitError').textContent='';
+ try{
+  if(req.kind==='online'&&activeMatch('online')){
+   if(busy)throw Error('Aguarde a conclusão do lance e tente novamente.');
+   busy=true;try{const result=await api('resign',{code:req.code});if(!result?.status?.done)throw Error('Não foi possível encerrar a partida.');state=result;}catch(e){
+    // A game may finish naturally during the confirmation. Check before leaving.
+    try{const latest=await api('state');if(!latest?.status?.done)throw e;state=latest;}catch{throw e;}
+   }finally{busy=false;}
+  }else if(req.kind==='bot'&&activeMatch('bot')){
+   studyOutcome={done:true,text:'Brancas abandonaram. Pretas vencem!',claim:null};
+   studyEpoch++;stopBot();resetBotHint();clearStudyPremove();
+  }
+  matchExitRequest=null;matchExitDialog.close();req.after();
+ }catch(e){$('matchExitError').textContent=e.message||'Não foi possível sair da partida. Tente novamente.';}
+ finally{matchExitBusy=false;$('matchExitConfirm').disabled=$('matchExitCancel').disabled=false;$('matchExitConfirm').textContent='Sair da partida';}
+};
+$('leave').onclick=()=>requestMatchExit('online',leave);
+$('trainingDialog').querySelectorAll('[data-close="trainingDialog"]').forEach(b=>{b.onclick=()=>closePracticePage($('trainingDialog'));});
+$('trainingDialog').addEventListener('cancel',e=>{if(activeMatch('bot')){e.preventDefault();closePracticePage($('trainingDialog'));}});
+
+function addTrainingNavigation(dialog){const rail=document.createElement('aside');rail.className='practice-nav';rail.setAttribute('aria-label','Menu principal');const brand=siteHeader.querySelector('.brand').cloneNode(true);brand.href='#';brand.onclick=e=>{e.preventDefault();closePracticePage(dialog,()=>$('navPlay').click());};rail.append(brand);const nav=document.createElement('nav');for(const original of siteHeader.querySelectorAll('nav button[id]')){const item=original.cloneNode(true),target=original.id;item.removeAttribute('id');item.dataset.navTarget=target;item.setAttribute('aria-label',original.textContent.trim());item.title=original.textContent.trim();item.classList.toggle('nav-active',target===(dialog.id==='puzzleDialog'?'navPuzzles':'navTraining'));item.onclick=()=>{if(target==='navPlay'){closePracticePage(dialog,()=>$('navPlay').click());return;}if(target==='navTraining'&&dialog.id==='learningDialog')return;if(target==='navTraining'&&dialog.id==='trainingDialog'){closePracticePage(dialog,openLearning);return;}if(target==='navPuzzles'&&dialog.id==='puzzleDialog')return;if(target==='navTraining'||target==='navPuzzles'){closePracticePage(dialog,()=>{if(target==='navTraining')$('trainingMode').value='free';$(target).click();});return;}$(target).click();};nav.append(item);}rail.append(nav);const bottom=document.createElement('div');bottom.className='nav-bottom';rail.append(bottom);function sync(){bottom.replaceChildren();if(window.currentProfile){const b=$('navAccountButton').cloneNode(true);b.removeAttribute('id');for(const item of b.querySelectorAll('[id]'))item.removeAttribute('id');b.className='secondary rail-account';b.title=window.currentProfile.nickname;b.onclick=()=>showFullProfile();bottom.append(b);}else{const auth=$('headerAuth').cloneNode(true);auth.removeAttribute('id');auth.hidden=false;bottom.append(auth);}}sync();const observer=new MutationObserver(sync);observer.observe($('navAccountButton'),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['src','hidden']});observer.observe($('navAccount'),{attributes:true,attributeFilter:['hidden']});dialog.prepend(rail);}
 for(const dialog of document.querySelectorAll('.training-screen'))addTrainingNavigation(dialog);
 
 /* Keep a navigable global menu in the full-screen profile top layer. */
-{const rail=document.createElement('aside');rail.className='practice-nav profile-global-nav';rail.setAttribute('aria-label','Menu principal');const brand=siteHeader.querySelector('.brand').cloneNode(true);brand.href='#';brand.onclick=e=>{e.preventDefault();profilePage.close();};rail.append(brand);const nav=document.createElement('nav');for(const source of siteHeader.querySelectorAll('nav button[id]')){const item=source.cloneNode(true),id=source.id;item.removeAttribute('id');item.classList.toggle('nav-active',id==='navProfile');item.onclick=()=>{if(id==='navProfile'){showFullProfile();return;}if(id==='navSettings'){openSettings();return;}profilePage.close();if(id==='navPlay')return;const target=id==='navTraining'?'trainingDialog':id==='navPuzzles'?'puzzleDialog':null;if(target&&$(target).open)return;if(target){for(const other of ['trainingDialog','puzzleDialog'])if($(other).open)$(other).close();}$(id).click();};nav.append(item);}rail.append(nav);profilePage.prepend(rail);}
+{const rail=document.createElement('aside');rail.className='practice-nav profile-global-nav';rail.setAttribute('aria-label','Menu principal');const brand=siteHeader.querySelector('.brand').cloneNode(true);brand.href='#';brand.onclick=e=>{e.preventDefault();profilePage.close();};rail.append(brand);const nav=document.createElement('nav');for(const source of siteHeader.querySelectorAll('nav button[id]')){const item=source.cloneNode(true),id=source.id;item.removeAttribute('id');item.classList.toggle('nav-active',id==='navProfile');item.onclick=()=>{if(id==='navProfile'){showFullProfile();return;}if(id==='navSettings'){openSettings();return;}profilePage.close();if(id==='navPlay')return;const target=id==='navTraining'?'trainingDialog':id==='navPuzzles'?'puzzleDialog':null;if(target&&$(target).open)return;if(target){const other=['trainingDialog','puzzleDialog'].find(x=>$(x).open);if(other){closePracticePage($(other),()=>$(id).click());return;}}$(id).click();};nav.append(item);}rail.append(nav);profilePage.prepend(rail);}
