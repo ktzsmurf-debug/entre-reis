@@ -815,7 +815,7 @@ img.profile-rating-icon{width:36px;height:36px;object-fit:contain;flex:none;disp
 .review-loading-wordmark{font-size:26px;letter-spacing:-.035em;font-weight:850;margin:6px 0 24px;color:#d4dfe5}.review-loading-wordmark span{color:#779bb0}.review-loading-logo{display:block;margin:0 auto;width:86px;height:86px}.review-loading-ghost{opacity:.12}.review-loading-bar{border-color:#779bb045}.review-loading-center button.secondary{background:#23313b;color:#d4dfe5;border-color:#779bb04d}
 
 /* Full-area review loading: native dialog remains full screen for its functional rail. */
-#reviewDialog .review-global-nav{display:none}
+#reviewDialog .review-global-nav{display:flex}
 #reviewDialog:is([data-archive-state=loading],[data-archive-state=error]){padding:0!important;--review-rail-width:var(--lobby-nav-width,176px)}
 #reviewDialog:is([data-archive-state=loading],[data-archive-state=error]) .review-global-nav{display:flex;position:absolute;inset:0 auto 0 0;width:var(--review-rail-width);height:100%;z-index:110;box-sizing:border-box;overflow:auto}
 #reviewDialog:is([data-archive-state=loading],[data-archive-state=error]) .xreview-head{visibility:hidden}
@@ -867,3 +867,20 @@ body.reduce-effects #reviewDialog :is(.review-loading-brand,.review-loading-art 
 #learningDialog #lessonBoard{position:relative;touch-action:none;user-select:none}
 #learningDialog .academy-drag-ghost{position:fixed!important;inset:auto;margin:0!important;max-width:none!important;max-height:none!important;pointer-events:none!important;z-index:10000;object-fit:contain;opacity:1!important;display:block!important}
 #lessonBoard .board-motion-overlay{z-index:19}
+
+/* Keep the same fixed global navigation on the loading and completed review screens. */
+#reviewDialog{--review-rail-width:var(--lobby-nav-width,176px)}
+#reviewDialog:not([data-archive-state=loading]):not([data-archive-state=error]){padding:10px 16px 12px calc(var(--review-rail-width) + 16px);overflow:auto}
+#reviewDialog .review-global-nav{position:fixed;inset:0 auto 0 0;width:var(--review-rail-width);height:100dvh;z-index:110;box-sizing:border-box;overflow:auto}
+#reviewDialog .xreview-shell{height:auto;min-height:0}
+#reviewDialog #reviewContent>.xreview-layout{height:auto;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:14px}
+#reviewDialog .xreview-board-col{max-width:min(760px,calc(100dvh - 225px));width:100%}
+#reviewDialog .xreview-panel{max-height:none;overflow:visible}
+#reviewDialog .xreview-count-row{grid-template-columns:16px minmax(0,1fr) 16px;gap:3px;min-height:20px;line-height:1.2}
+#reviewDialog .xreview-count-row>span:nth-child(2){min-width:0;display:flex;align-items:center;gap:4px}
+#reviewDialog .xreview-count-row>span:nth-child(2)>span:last-child{min-width:0;overflow-wrap:normal;white-space:normal}
+#reviewDialog .xreview-count-row .xreview-class{width:17px;height:17px;flex:0 0 17px;overflow:hidden;line-height:1}
+#reviewDialog .xreview-class img{object-fit:contain;max-width:100%;max-height:100%}
+@media(min-width:801px) and (max-width:1100px){#reviewDialog{--review-rail-width:154px}#reviewDialog #reviewContent>.xreview-layout{grid-template-columns:minmax(0,1fr) minmax(280px,320px)}#reviewDialog #reviewCounts{column-gap:5px}}
+@media(max-width:800px){#reviewDialog{--review-rail-width:52px}#reviewDialog:not([data-archive-state=loading]):not([data-archive-state=error]){padding:8px 10px 12px 62px}#reviewDialog #reviewContent>.xreview-layout{grid-template-columns:minmax(0,1fr);gap:12px}#reviewDialog .xreview-board-col{max-width:580px;width:100%}#reviewDialog .xreview-panel{max-width:580px;width:100%}}
+@media(max-width:420px){#reviewDialog #reviewCounts{grid-template-columns:1fr}}
