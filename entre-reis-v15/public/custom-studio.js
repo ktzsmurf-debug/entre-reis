@@ -7,9 +7,9 @@ const audio=new Map(),art=new Map();let dbPromise;
 for(const p of pieces){try{const v=localStorage.getItem('xess-personal-piece-'+p);if(v?.startsWith('data:image/png;base64,'))art.set(p,v);}catch{}}
 function db(){if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const r=indexedDB.open('xess-personal-studio',1);r.onupgradeneeded=()=>r.result.createObjectStore('sounds');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});return dbPromise;}
 async function request(mode,action){const d=await db();return new Promise((resolve,reject)=>{const t=d.transaction('sounds',mode),r=action(t.objectStore('sounds'));t.oncomplete=()=>resolve(r.result);t.onerror=t.onabort=()=>reject(t.error||r.error||Error('Falha no armazenamento.'));});}
-function remember(slot,record){const old=audio.get(slot);if(old)URL.revokeObjectURL(old.url);if(record?.blob instanceof Blob)audio.set(slot,{name:record.name,url:URL.createObjectURL(record.blob)});else audio.delete(slot);}
+function remember(slot,record){const old=audio.get(slot);if(old)URL.revokeObjectURL(old.url);if(record?.blob instanceof Blob)audio.set(slot,{name:record.name,blob:record.blob,url:URL.createObjectURL(record.blob)});else audio.delete(slot);}
 const ready=Promise.all(Object.keys(slots).map(async slot=>{const record=await request('readonly',s=>s.get(slot));if(record)remember(slot,record);})).catch(()=>{});
-window.XessPersonal={slots,ready,audio:slot=>audio.get(slot)?.url||null,piece:p=>art.get(p)||null};
+window.XessPersonal={slots,ready,audio:slot=>audio.get(slot)?.url||null,audioBlob:slot=>audio.get(slot)?.blob||null,piece:p=>art.get(p)||null};
 const $=id=>document.getElementById(id);
 const node=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
 const button=(label,fn,cls='secondary')=>{const b=node('button',cls,label);b.type='button';b.onclick=fn;return b;};
