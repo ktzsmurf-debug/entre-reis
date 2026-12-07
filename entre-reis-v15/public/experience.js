@@ -36,7 +36,7 @@ function unlockSound(test=false){if(test===true)return previewSound('move');if(!
 for(const event of ['pointerdown','keydown','touchend'])document.addEventListener(event,()=>{if(soundEnabled)unlockSound().then(ok=>{if(ok)preloadSounds();});},{capture:true,passive:true});
 function setSoundPack(pack){if(!Object.hasOwn(chessSoundPacks,pack))return;soundPack=pack;localStorage.setItem('er-sound-pack',pack);preloadSounds();}
 function setSoundVolume(value){soundVolume=Math.max(0,Math.min(100,Number(value)||0));localStorage.setItem('er-sound-volume',String(soundVolume));if(previewAudio)previewAudio.volume=soundVolume/100;}
-function previewSound(type){if(!chessSoundTypes.includes(type))type='move';if(soundVolume===0){soundStatus('Aumente o volume acima de 0% para ouvir a prévia.');return Promise.resolve(false);}const a=mediaFor(soundPack,type);if(previewAudio&&previewAudio!==a)previewAudio.pause();previewAudio=a;try{a.currentTime=0;}catch{}a.volume=soundVolume/100;const label=chessSoundPacks[soundPack];soundStatus('Reproduzindo: '+label+'…');try{return Promise.resolve(a.play()).then(()=>{if(previewAudio===a)soundStatus('Prévia: '+label+'.');return true;}).catch(()=>{if(previewAudio===a)soundStatus('O navegador não reproduziu o som. Confira se a aba e a saída de áudio estão ativadas.');return false;});}catch{soundStatus('Não foi possível reproduzir o áudio.');return Promise.resolve(false);}}
+function previewSound(type){if(type==='start')return playMatchStartTick(true);if(!chessSoundTypes.includes(type))type='move';if(soundVolume===0){soundStatus('Aumente o volume acima de 0% para ouvir a prévia.');return Promise.resolve(false);}const a=mediaFor(soundPack,type);if(previewAudio&&previewAudio!==a)previewAudio.pause();previewAudio=a;try{a.currentTime=0;}catch{}a.volume=soundVolume/100;const label=chessSoundPacks[soundPack];soundStatus('Reproduzindo: '+label+'…');try{return Promise.resolve(a.play()).then(()=>{if(previewAudio===a)soundStatus('Prévia: '+label+'.');return true;}).catch(()=>{if(previewAudio===a)soundStatus('O navegador não reproduziu o som. Confira se a aba e a saída de áudio estão ativadas.');return false;});}catch{soundStatus('Não foi possível reproduzir o áudio.');return Promise.resolve(false);}}
 function playSound(type){if(!soundEnabled||soundVolume===0||!chessSoundTypes.includes(type))return;const pack=soundPack;const fallback=()=>{if(!soundEnabled)return;const a=mediaFor(pack,type);try{a.currentTime=0;a.volume=soundVolume/100;Promise.resolve(a.play()).catch(()=>{});}catch{}};if(audioContext?.state==='running'){loadSoundBuffer(pack,type).then(buffer=>{if(!buffer){fallback();return;}if(!soundEnabled||!soundVolume)return;try{const s=audioContext.createBufferSource(),g=audioContext.createGain();s.buffer=buffer;g.gain.value=soundVolume/100;s.connect(g).connect(audioContext.destination);s.start();}catch{fallback();}});}else fallback();}
 function playMoveSound(m){playSound(m.check?'check':m.capture?'capture':'move');}
 function playErrorSound(){playSound('error');}
@@ -95,23 +95,67 @@ function xessReveal(el,{duration=210,distance=7}={}){
  const animation=el.animate([{opacity:.45,translate:'0 '+distance+'px'},{opacity:1,translate:'0 0'}],{duration,easing:'cubic-bezier(.2,.75,.25,1)'});
  xessPanelAnimations.set(el,animation);animation.onfinish=()=>{if(xessPanelAnimations.get(el)===animation)xessPanelAnimations.delete(el);};
 }
-function xessMatchEntrance(board,title='Partida iniciada'){
- if(!board||!xessMotionAllowed()||!board.getClientRects().length)return;
- board.querySelector('.xess-match-intro')?.remove();
- const overlay=document.createElement('div');overlay.className='xess-match-intro';overlay.setAttribute('aria-hidden','true');
- const emblem=document.createElement('span');emblem.className='xess-intro-emblem';emblem.textContent='♞';
- const caption=document.createElement('strong');caption.textContent=title;overlay.append(emblem,caption);board.append(overlay);
- overlay.addEventListener('animationend',e=>{if(e.target===overlay)overlay.remove();});
- setTimeout(()=>overlay.remove(),1400);
- const column=board.closest('.board-column');for(const player of column?.querySelectorAll('.player:not([hidden])')||[])xessReveal(player,{duration:300,distance:5});
+// A short original, rounded tick (no abrupt click or high-volume alarm).
+let xessTickSamples=null,xessTickMedia=null;
+function matchTickSamples(){
+ if(xessTickSamples)return xessTickSamples;
+ const rate=24000,n=Math.round(rate*.14),samples=new Float32Array(n);
+ for(let i=0;i<n;i++){const t=i/rate,attack=Math.min(1,t/.004),release=Math.exp(-t/0.031)*Math.min(1,(n-i)/300);samples[i]=attack*release*(.65*Math.sin(2*Math.PI*730*t)+.25*Math.sin(2*Math.PI*1090*t)+.10*Math.sin(2*Math.PI*440*t));}
+ return xessTickSamples=samples;
 }
-let xessLastMatchKey=null;
+function matchTickMedia(){
+ if(xessTickMedia)return xessTickMedia;
+ const samples=matchTickSamples(),bytes=new Uint8Array(44+samples.length*2),v=new DataView(bytes.buffer);
+ const label=(offset,str)=>{for(let i=0;i<str.length;i++)bytes[offset+i]=str.charCodeAt(i);};
+ label(0,'RIFF');v.setUint32(4,bytes.length-8,true);label(8,'WAVE');label(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);label(36,'data');v.setUint32(40,samples.length*2,true);
+ for(let i=0;i<samples.length;i++)v.setInt16(44+i*2,Math.round(samples[i]*32767),true);
+ xessTickMedia=new Audio('data:audio/wav;base64,'+btoa(String.fromCharCode(...bytes)));xessTickMedia.preload='auto';return xessTickMedia;
+}
+async function playMatchStartTick(preview=false){
+ if((!soundEnabled&&!preview)||!soundVolume){if(preview)soundStatus('Aumente o volume acima de 0% para ouvir a prévia.');return false;}
+ const volume=.28*soundVolume/100;
+ try{if(audioContext?.state==='running'){const samples=matchTickSamples(),buffer=audioContext.createBuffer(1,samples.length,24000);buffer.copyToChannel(samples,0);const source=audioContext.createBufferSource(),gain=audioContext.createGain();source.buffer=buffer;gain.gain.value=volume;source.connect(gain).connect(audioContext.destination);source.start();if(preview)soundStatus('Prévia: aviso de início de partida.');return true;}}catch{}
+ try{const audio=matchTickMedia();audio.currentTime=0;audio.volume=volume;await audio.play();if(preview)soundStatus('Prévia: aviso de início de partida.');return true;}catch{if(preview)soundStatus('O navegador bloqueou a reprodução do aviso. Confira as permissões de som.');return false;}
+}
+function xessMatchEntrance(board,opponent,self){
+ if(!board||!xessMotionAllowed()||document.hidden||!board.getClientRects().length)return;
+ const column=board.closest('.board-column');if(!column)return;
+ column.querySelector('.xess-match-intro')?.remove();
+ const overlay=document.createElement('div');overlay.className='xess-match-intro xess-versus-intro';overlay.setAttribute('aria-hidden','true');
+ const rect=board.getBoundingClientRect(),parent=column.getBoundingClientRect();
+ overlay.style.left=(rect.left-parent.left+column.scrollLeft-column.clientLeft)+'px';overlay.style.top=(rect.top-parent.top+column.scrollTop-column.clientTop)+'px';overlay.style.width=rect.width+'px';overlay.style.height=rect.height+'px';overlay.style.setProperty('--intro-travel',Math.max(34,rect.height*.32-36)+'px');
+ function playerCard(player,side){
+  const card=document.createElement('div');card.className='xess-versus-player xess-versus-'+side;
+  const avatar=document.createElement('span');avatar.className='xess-versus-avatar';
+  if(player.avatar){const img=document.createElement('img');img.src=player.avatar;img.alt='';img.onerror=()=>avatar.replaceChildren(pieceImg(player.piece,'xess-intro-piece'));avatar.append(img);}
+  else avatar.append(pieceImg(player.piece,'xess-intro-piece'));
+  const info=document.createElement('span');info.className='xess-versus-info';const name=document.createElement('strong');name.textContent=player.name||'Jogador';const role=typeof makeRoleBadge==='function'?makeRoleBadge(player.distinctions?.[0]):null;if(role)name.append(role);const details=document.createElement('small');details.textContent=[player.color,Number.isFinite(player.rating)?player.rating+' Elo':''].filter(Boolean).join(' · ');info.append(name,details);card.append(avatar,info);return card;
+ }
+ const versus=document.createElement('span');versus.className='xess-versus-mark';versus.textContent='VS';
+ overlay.append(playerCard(opponent,'opponent'),versus,playerCard(self,'self'));column.append(overlay);
+ const remove=()=>overlay.remove();overlay.addEventListener('animationend',e=>{if(e.target===overlay)remove();});setTimeout(remove,1850);
+ board.addEventListener('pointerdown',remove,{once:true});setTimeout(()=>board.removeEventListener('pointerdown',remove),1850);
+}
+let xessLastMatchKey=null,xessWaitingMatchKey=null;
 function xessOnlineEntrance(s){
- if(!s?.ready||s.status?.done)return;
- const key=s.code+':'+s.round;if(key===xessLastMatchKey)return;xessLastMatchKey=key;
- if(s.moves.length===0)requestAnimationFrame(()=>{if(state?.code===s.code&&state.round===s.round&&state.ready&&!state.status.done&&state.moves.length===0)xessMatchEntrance($('board'));});
+ if(!s)return;const key=s.code+':'+s.round;
+ if(!s.ready){xessWaitingMatchKey=key;return;}if(s.status?.done||key===xessLastMatchKey)return;
+ xessLastMatchKey=key;const wasWaiting=xessWaitingMatchKey===key;xessWaitingMatchKey=null;
+ if(s.moves.length&&!wasWaiting)return;
+ try{const seen=JSON.parse(sessionStorage.getItem('xess-started-matches')||'[]');if(seen.includes(key))return;sessionStorage.setItem('xess-started-matches',JSON.stringify([...seen.slice(-39),key]));}catch{}
+ playMatchStartTick();
+ if(document.hidden)return;
+ const player=color=>({name:s.names?.[color]||s.profiles?.[color]?.nickname||'Jogador',avatar:s.profiles?.[color]?.avatar,distinctions:s.profiles?.[color]?.distinctions,rating:s.ratings?.[color]??s.profiles?.[color]?.elo,color:color===1?'Brancas':'Pretas',piece:color===1?'K':'k'});
+ requestAnimationFrame(()=>{if(state?.code===s.code&&state.round===s.round&&state.ready&&!state.status.done)xessMatchEntrance($('board'),player(-s.color),player(s.color));});
 }
-function xessStudyEntrance(mode){const board=$('trainingBoard');requestAnimationFrame(()=>{if($('trainingDialog').open&&$('trainingMode').value===mode){if(mode==='bot'&&study.length===1)xessMatchEntrance(board);else if(mode!=='bot')xessReveal(board,{duration:220,distance:0});}});}
+function xessStudyEntrance(mode){
+ const board=$('trainingBoard');
+ if(mode==='bot')playMatchStartTick();
+ requestAnimationFrame(()=>{if(!$('trainingDialog').open||$('trainingMode').value!==mode)return;
+ if(mode==='bot'&&study.length===1){const me=window.currentProfile,level=$('botLevel').selectedOptions[0],botElo=Number(level?.dataset.elo),botName=(level?.textContent||'Bot').split(' - ')[0];xessMatchEntrance(board,{name:'Bot · '+botName,rating:Number.isFinite(botElo)?botElo:undefined,color:'Pretas',piece:'n'},{name:me?.nickname||'Você',avatar:me?.avatar,distinctions:me?.distinctions,rating:me?.elo,color:'Brancas',piece:'K'});}else if(mode!=='bot')xessReveal(board,{duration:220,distance:0});
+ });
+}
+$('trainingDialog').addEventListener('close',()=>$('trainingBoard').closest('.board-column')?.querySelector('.xess-match-intro')?.remove());
 (function setupXessMotion(){
  const panelSelector='[data-settings-section],[data-appearance-panel],[data-profile-section],[data-club-panel],#lobbyModeMenu,#lobbyMatchSetup,#timePickerPanel,#reviewContent,#puzzleRunResult,#lobby,#profileSettingsEditor';
  const observer=new MutationObserver(records=>{if(!xessMotionAllowed())return;const targets=new Set();for(const record of records){const el=record.target;if(!(el instanceof HTMLElement))continue;if(record.attributeName==='hidden'&&record.oldValue!==null&&!el.hidden&&el.matches(panelSelector))targets.add(el);if(record.attributeName==='open'&&record.oldValue===null&&el instanceof HTMLDialogElement&&el.open){const content=el.querySelector(':scope > .settings-page-inner,:scope > .profile-page-inner,:scope > .club-page-inner,:scope > .training-shell');if(content)targets.add(content);}}for(const el of targets)if(![...targets].some(parent=>parent!==el&&parent.contains(el)))xessReveal(el);});
