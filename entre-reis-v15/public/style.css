@@ -813,3 +813,33 @@ img.profile-rating-icon{width:36px;height:36px;object-fit:contain;flex:none;disp
 
 /* Original Xess mark and board-inspired loading palette. */
 .review-loading-wordmark{font-size:26px;letter-spacing:-.035em;font-weight:850;margin:6px 0 24px;color:#d4dfe5}.review-loading-wordmark span{color:#779bb0}.review-loading-logo{display:block;margin:0 auto;width:86px;height:86px}.review-loading-ghost{opacity:.12}.review-loading-bar{border-color:#779bb045}.review-loading-center button.secondary{background:#23313b;color:#d4dfe5;border-color:#779bb04d}
+
+/* Full-area review loading: native dialog remains full screen for its functional rail. */
+#reviewDialog .review-global-nav{display:none}
+#reviewDialog:is([data-archive-state=loading],[data-archive-state=error]){padding:0!important;--review-rail-width:var(--lobby-nav-width,176px)}
+#reviewDialog:is([data-archive-state=loading],[data-archive-state=error]) .review-global-nav{display:flex;position:absolute;inset:0 auto 0 0;width:var(--review-rail-width);height:100%;z-index:110;box-sizing:border-box;overflow:auto}
+#reviewDialog:is([data-archive-state=loading],[data-archive-state=error]) .xreview-head{visibility:hidden}
+#reviewDialog .review-loading{position:absolute;inset:0 0 0 var(--review-rail-width,176px);width:auto;height:auto;display:grid;place-items:center;isolation:isolate;background:#0c1217}
+#reviewDialog .review-loading-art{position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 18% 16%,#425e6e 0%,transparent 52%),radial-gradient(ellipse at 88% 80%,#233c4d 0%,transparent 58%),linear-gradient(140deg,#101a22,#0b1015 72%);overflow:hidden}
+.review-loading-art:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,#0c121755 0%,transparent 48%,#080d12b0 100%);pointer-events:none}
+.review-loading-checker{inset:-75%;background:conic-gradient(#d4dfe51a 25%,transparent 0 50%,#779bb028 0 75%,transparent 0) 0 0/150px 150px;filter:blur(2px)}
+.review-loading-ghost{width:min(56%,650px);height:auto;aspect-ratio:62/68;left:72%;top:48%;opacity:.16;filter:blur(5px)}
+.review-loading-orbit{width:72vmin;height:72vmin;border-color:#d4dfe52b;left:60%}.review-loading-orbit.orbit-two{width:100vmin;height:100vmin}
+.review-loading-light{position:absolute;border-radius:50%;filter:blur(65px);opacity:.5;animation:xess-loader-drift 12s ease-in-out infinite alternate;pointer-events:none}
+.review-loading-light.light-one{width:48%;height:55%;left:-10%;top:1%;background:#779bb04a}.review-loading-light.light-two{width:45%;height:54%;right:-8%;bottom:-8%;background:#d4dfe526;animation-delay:-5s}
+.review-loading-piece{position:absolute;width:clamp(85px,17%,230px);opacity:.13;filter:blur(3px) drop-shadow(0 20px 22px #0009);animation:xess-piece-drift 10s ease-in-out infinite alternate;pointer-events:none}
+.review-loading-piece img{width:100%;height:auto;display:block}.review-loading-piece.piece-one{top:13%;left:9%;--piece-rotation:-18deg}.review-loading-piece.piece-two{right:8%;bottom:12%;--piece-rotation:16deg;animation-delay:-3s}.review-loading-piece.piece-three{left:21%;bottom:5%;width:clamp(65px,12%,170px);--piece-rotation:12deg;animation-delay:-6s}
+#reviewDialog .review-loading-center{position:relative;z-index:1;width:min(680px,calc(100% - 42px));max-width:100%;padding:20px 0;text-align:center}
+#reviewDialog .review-loading-brand{display:flex!important;align-items:center;justify-content:center;gap:0;margin:0 auto 30px;padding:0;width:max-content;max-width:100%;animation:xess-logo-breathe 3.5s ease-in-out infinite}
+#reviewDialog .review-loading-brand .brand-mark{display:grid;place-items:center;flex:none;width:88px;height:96px}
+#reviewDialog .review-loading-brand .xess-knight{display:block;width:88px;height:96px;flex:none}
+#reviewDialog .review-loading-brand .brand-label{display:inline!important;margin-left:-30px;font-size:clamp(46px,7vw,76px)!important;letter-spacing:-.055em;color:#fff!important;-webkit-text-stroke:2px #000;paint-order:stroke fill}
+#reviewDialog .review-loading-center h2{font-size:clamp(24px,3vw,36px);color:#eef3f6}
+#reviewDialog .review-loading-center p{color:#d4dfe5}
+#reviewDialog .review-loading-bar{height:20px;border-radius:7px;background:#d4dfe51c;border-color:#779bb055;box-shadow:inset 0 1px 3px #0005}
+#reviewDialog .review-loading-bar>div{border-radius:6px;background:linear-gradient(90deg,#779bb0,#a1bac9 58%,#d4dfe5);transition:width 550ms cubic-bezier(.22,.61,.36,1)}
+@keyframes xess-loader-drift{to{transform:translate(12vw,7vh) scale(1.2);opacity:.75}}
+@keyframes xess-piece-drift{from{transform:translateY(-10px) rotate(var(--piece-rotation,0deg))}to{transform:translateY(25px) rotate(calc(var(--piece-rotation,0deg) + 8deg))}}
+@media(max-width:600px){#reviewDialog:is([data-archive-state=loading],[data-archive-state=error]){--review-rail-width:52px}#reviewDialog .review-loading-brand .brand-mark,#reviewDialog .review-loading-brand .xess-knight{width:65px;height:72px}#reviewDialog .review-loading-brand .brand-label{margin-left:-22px;font-size:46px!important}.review-loading-piece{opacity:.08}}
+@media(prefers-reduced-motion:reduce){#reviewDialog .review-loading-brand,#reviewDialog .review-loading-art *,#reviewDialog .review-loading-bar>div{animation:none!important;transition:none!important}}
+body.reduce-effects #reviewDialog :is(.review-loading-brand,.review-loading-art *,.review-loading-bar>div){animation:none!important;transition:none!important}
