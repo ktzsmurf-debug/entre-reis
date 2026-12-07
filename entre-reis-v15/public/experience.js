@@ -84,3 +84,38 @@ dragBoard.addEventListener('pointercancel',cancelDrag);dragBoard.addEventListene
 
 /* Cursor state is independent of move legality and drag animation. */
 (function initBoardHandCursor(){let heldPointer=null;const root=document.documentElement;function release(e){if(e&&typeof e.pointerId==='number'&&e.pointerId!==heldPointer)return;heldPointer=null;root.classList.remove('xess-board-grabbing');}window.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||!e.isPrimary||!(e.target instanceof Element)||!e.target.closest('#board,#trainingBoard,#puzzleBoard'))return;heldPointer=e.pointerId;root.classList.add('xess-board-grabbing');},true);window.addEventListener('pointerup',e=>{if(e.button===0)release(e);},true);window.addEventListener('pointercancel',release,true);window.addEventListener('pointermove',e=>{if(heldPointer===e.pointerId&&!(e.buttons&1))release(e);},true);window.addEventListener('blur',()=>release());document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});})();
+
+
+/* Xess motion system. Animations never block moves or alter timers. */
+const xessMotionAllowed=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches&&localStorage.getItem('er-reduce-effects')!=='on';
+const xessPanelAnimations=new WeakMap();
+function xessReveal(el,{duration=210,distance=7}={}){
+ if(!el||!xessMotionAllowed()||!el.animate||!el.getClientRects().length)return;
+ xessPanelAnimations.get(el)?.cancel();
+ const animation=el.animate([{opacity:.45,translate:'0 '+distance+'px'},{opacity:1,translate:'0 0'}],{duration,easing:'cubic-bezier(.2,.75,.25,1)'});
+ xessPanelAnimations.set(el,animation);animation.onfinish=()=>{if(xessPanelAnimations.get(el)===animation)xessPanelAnimations.delete(el);};
+}
+function xessMatchEntrance(board,title='Partida iniciada'){
+ if(!board||!xessMotionAllowed()||!board.getClientRects().length)return;
+ board.querySelector('.xess-match-intro')?.remove();
+ const overlay=document.createElement('div');overlay.className='xess-match-intro';overlay.setAttribute('aria-hidden','true');
+ const emblem=document.createElement('span');emblem.className='xess-intro-emblem';emblem.textContent='♞';
+ const caption=document.createElement('strong');caption.textContent=title;overlay.append(emblem,caption);board.append(overlay);
+ overlay.addEventListener('animationend',e=>{if(e.target===overlay)overlay.remove();});
+ setTimeout(()=>overlay.remove(),1400);
+ const column=board.closest('.board-column');for(const player of column?.querySelectorAll('.player:not([hidden])')||[])xessReveal(player,{duration:300,distance:5});
+}
+let xessLastMatchKey=null;
+function xessOnlineEntrance(s){
+ if(!s?.ready||s.status?.done)return;
+ const key=s.code+':'+s.round;if(key===xessLastMatchKey)return;xessLastMatchKey=key;
+ if(s.moves.length===0)requestAnimationFrame(()=>{if(state?.code===s.code&&state.round===s.round&&state.ready&&!state.status.done&&state.moves.length===0)xessMatchEntrance($('board'));});
+}
+function xessStudyEntrance(mode){const board=$('trainingBoard');requestAnimationFrame(()=>{if($('trainingDialog').open&&$('trainingMode').value===mode){if(mode==='bot'&&study.length===1)xessMatchEntrance(board);else if(mode!=='bot')xessReveal(board,{duration:220,distance:0});}});}
+(function setupXessMotion(){
+ const panelSelector='[data-settings-section],[data-appearance-panel],[data-profile-section],[data-club-panel],#lobbyModeMenu,#lobbyMatchSetup,#timePickerPanel,#reviewContent,#puzzleRunResult,#lobby,#profileSettingsEditor';
+ const observer=new MutationObserver(records=>{if(!xessMotionAllowed())return;const targets=new Set();for(const record of records){const el=record.target;if(!(el instanceof HTMLElement))continue;if(record.attributeName==='hidden'&&record.oldValue!==null&&!el.hidden&&el.matches(panelSelector))targets.add(el);if(record.attributeName==='open'&&record.oldValue===null&&el instanceof HTMLDialogElement&&el.open){const content=el.querySelector(':scope > .settings-page-inner,:scope > .profile-page-inner,:scope > .club-page-inner,:scope > .training-shell');if(content)targets.add(content);}}for(const el of targets)if(![...targets].some(parent=>parent!==el&&parent.contains(el)))xessReveal(el);});
+ observer.observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['hidden','open']});
+ const cancelMotion=()=>{if(!xessMotionAllowed()){for(const el of document.querySelectorAll(panelSelector+',.settings-page-inner,.profile-page-inner,.club-page-inner,.training-shell'))xessPanelAnimations.get(el)?.cancel();document.querySelectorAll('.xess-match-intro').forEach(el=>el.remove());}};
+ document.addEventListener('change',e=>{if(e.target.id==='reduceEffects')cancelMotion();});matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',cancelMotion);
+})();
