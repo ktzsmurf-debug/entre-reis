@@ -1,6 +1,6 @@
 /* Local appearance settings and capture FX. */
 const themes=[['blue','Azul claro'],['emerald','Esmeralda'],['classic-green','Verde clássico'],['wood','Madeira'],['walnut','Nogueira'],['metal','Metal escovado'],['slate','Grafite'],['purple','Lavanda'],['rose','Rosa antigo'],['marble','Mármore'],['neon','Neon'],['custom','Personalizado']];
-const sets=[['solid','Minimalista'],['outline','Contorno'],['staunton','Clássico'],['royal','Real · Ouro e azul']];
+const sets=[['solid','Minimalista'],['outline','Contorno'],['staunton','Clássico'],['royal','Real · Ouro e azul'],...(window.ERPieceArt?.sets||[])];
 const root=document.documentElement;
 function getPref(k,f){return localStorage.getItem('er-'+k)||f;}
 function pref(k,v){localStorage.setItem('er-'+k,String(v));}
