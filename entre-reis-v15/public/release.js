@@ -4,7 +4,7 @@ function showLobbyModes(){ $('lobbyModeMenu').hidden=false;$('lobbyMatchSetup').
 function showLobbyMatch(mode){if(!matchPanel())return;$('lobbyModeMenu').hidden=true;$('lobbyMatchSetup').hidden=false;$('lobbyMatchTitle').textContent=mode==='friend'?'Jogar com amigo':'Jogar online';$('matchmaking').hidden=mode==='friend';$('create').hidden=mode==='online';$('joinform').hidden=mode==='online';const divider=$('matchControls').querySelector('.or');if(divider)divider.hidden=mode==='online';if(mode==='friend'&&$('code').value)$('code').focus();else $('minutes').focus();}
 $('quickOnline').onclick=()=>showLobbyMatch('online');$('quickFriend').onclick=()=>showLobbyMatch('friend');$('lobbyModeBack').onclick=showLobbyModes;
 $('quickPuzzles').onclick=()=>$('navPuzzles').click();$('quickClub').onclick=()=>$('navClub').click();$('lobbyAppearance').onclick=openSettings;
-$('navAccountButton').onclick=()=>{if(state||$('lobby').hidden){showFullProfile();return;}$('lobbyAccountDetails').open=true;$('lobbyAccountSection').scrollIntoView({block:'nearest',behavior:'smooth'});};
+
 $('navPlay').onclick=()=>{if(state){$('game').scrollIntoView({block:'start'});return;}if(authMode){location.assign('/');return;}showLobbyModes();window.scrollTo({top:0,behavior:'smooth'});};
 if(roomReturn&&accountToken&&!authMode)showLobbyMatch('friend');
 $('quickBot').onclick=()=>{$('trainingMode').value='bot';$('navTraining').click();};$('quickTrain').onclick=()=>{$('trainingMode').value='free';$('navTraining').click();};
