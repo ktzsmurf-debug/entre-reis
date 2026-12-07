@@ -515,3 +515,8 @@ body.dark-mode .brand .brand-label .brand-x{text-shadow:-1px -1px 0 #191919,1px 
 :root{--xess-brand-blue:#91b2c5}
 .brand .brand-mark .xess-knight,.auth-emblem .xess-knight,.lobby-mode-heading>span .xess-knight,body.dark-mode .lobby-mode-heading>span .xess-knight{color:var(--xess-brand-blue)}
 .brand .brand-label,.brand .brand-label .brand-x,body.dark-mode .brand .brand-label .brand-x{color:#fff;-webkit-text-stroke:1.8px #000;paint-order:stroke fill;text-shadow:-.7px 0 #000,.7px 0 #000,0 -.7px #000,0 .7px #000}
+
+/* Resenhe Aqui lobby heading, with a shaded down arrow matching the menu artwork. */
+.lobby-mode-heading .lobby-heading-arrow{display:inline-flex;align-items:center;justify-content:center;flex:none;width:29px;height:29px}
+.lobby-mode-heading .lobby-heading-arrow[hidden]{display:none!important}
+.lobby-heading-arrow svg{display:block;width:100%;height:100%}
