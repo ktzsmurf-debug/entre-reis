@@ -689,3 +689,19 @@ body:not(.focus-mode) #game .online-game-panel,#trainingDialog.bot-mode:not(.pra
 @media(max-width:800px){#learningDialog .learning-workspace{--academy-board:100%;grid-template-columns:minmax(0,1fr);gap:12px}#learningDialog .academy-match-panel{max-height:none}#learningDialog #lessonHistory{height:120px}#learningDialog .learning-board-controls button{font-size:11px}}
 
 #learningDialog #lessonBoard,#learningDialog #lessonBoard .square{touch-action:none;user-select:none;-webkit-user-select:none}#learningDialog #lessonBoard .piece{-webkit-user-drag:none}#learningDialog #lessonBoard .square.drag-hover{outline:3px solid #e6e9d7aa;outline-offset:-3px}#learningDialog .practice-drag-ghost{pointer-events:none;position:fixed;z-index:10000;margin:0;max-width:none;max-height:none}
+
+/* Match exit confirmation: centered in viewport, independent of board size. */
+#matchExitDialog{position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);box-sizing:border-box;padding:26px;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:var(--text);box-shadow:0 20px 75px #0006;text-align:center}
+#matchExitDialog::backdrop{background:#0009;backdrop-filter:blur(2px)}
+.match-exit-icon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 14px;border-radius:50%;background:#d7883022;color:#d78830}
+#matchExitTitle{font-size:23px;line-height:1.2;margin:0 0 12px}
+#matchExitMessage{font-size:14px;line-height:1.55;margin:0 0 8px}
+#matchExitDetail{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 16px}
+#matchExitError{color:#d94f4f;font-size:12px;margin:8px 0}#matchExitError:empty{display:none}
+.match-exit-actions{display:grid;grid-template-columns:1fr;gap:8px}
+.match-exit-actions button{min-height:43px;font-weight:700}
+#matchExitConfirm{color:#d94f4f;border-color:#d94f4f66;background:#d94f4f0c}
+#matchExitConfirm:hover:not(:disabled){background:#d94f4f20}
+#matchExitDialog[open]{animation:match-exit-in .16s ease-out}
+@keyframes match-exit-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#matchExitDialog[open]{animation:none}}
