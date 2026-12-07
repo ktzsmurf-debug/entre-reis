@@ -2,6 +2,9 @@ const C=require('./chess');
 function fen(str){const [rows,t]=str.split(' ');const b=Array(128).fill('.');rows.split('/').forEach((r,i)=>{let j=0;for(const p of r){if(/\d/.test(p))j+=+p;else b[i*16+j++]=p;}});return {b,t:t==='w'?1:-1,c:0,ep:-1,half:0,full:1};}
 const raw=[['Mate na última fileira','6k1/5ppp/8/8/8/8/8/R5K1 w','Use a torre contra o rei cercado pelos próprios peões.'],['Mate de dama','7k/8/6K1/8/8/8/8/5Q2 w','A dama deve dar xeque protegida pelo rei.'],['Mate com as pretas','6k1/7r/8/8/8/8/PPP5/1K6 b','A torre pode atacar na primeira fileira.'],['Rede de mate','7k/8/5K2/8/8/8/8/6Q1 w','Controle as casas de fuga com dama e rei.'],['Garfo de cavalo','2q3k1/8/8/3N4/8/8/8/6K1 w','Encontre um xeque de cavalo que também ataque a dama.','fork'],['Mate de corredor','1k6/ppp5/8/8/8/8/8/4K2R w','Ataque a última fileira.']];
 const puzzles=raw.map(([title,f,hint,type],id)=>{const s=fen(f);const solutions=C.legal(s).filter(m=>{const n=C.apply(s,m);if(type==='fork')return C.san(s,m).endsWith('+')&&C.legal({...n,t:s.t}).some(x=>x[0]===m[1]&&n.b[x[1]]==='q');return C.san(s,m).endsWith('#');});return {id,title,hint,s,solutions};}).filter(p=>p.solutions.length);
-puzzles.push(...require('./generated-puzzles.json'));
+const existing=require('./generated-puzzles.json');
+const varied=require('./varied-puzzles.json');
+// Alternate tactical themes with the existing mate catalog, preserving saved IDs.
+const groups=new Map();for(const p of varied){if(!groups.has(p.title))groups.set(p.title,[]);groups.get(p.title).push(p);}const mixed=[];while([...groups.values()].some(g=>g.length))for(const g of groups.values())if(g.length)mixed.push(g.shift());for(let i=0;i<Math.max(existing.length,mixed.length);i++){if(mixed[i])puzzles.push(mixed[i]);if(existing[i])puzzles.push(existing[i]);}
 function get(id){return puzzles.find(p=>p.id===Number(id));}function publicPuzzle(p){return {id:p.id,title:p.title,turn:p.s.t,castling:p.s.c||0,enPassant:p.s.ep??-1,half:p.s.half||0,full:p.s.full||1,board:Array.from({length:64},(_,i)=>p.s.b[(i>>3)*16+(i&7)]),legal:C.legal(p.s).map(C.key)};}
 module.exports={puzzles,get,publicPuzzle,C};
