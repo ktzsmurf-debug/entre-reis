@@ -1,1 +1,1 @@
-importScripts('/engine.js','/bot-policy.js?v=2');onmessage=e=>{try{const {s,level}=e.data;postMessage({move:ERBot.choose(C,s,level),engine:'Local'});}catch(e){postMessage({error:e.message});}};
+importScripts('/engine.js','/bot-policy.js?v=hint-3');onmessage=e=>{try{const {s,level,mode}=e.data;postMessage({move:mode==='hint'?ERBot.hint(C,s,700,4):ERBot.choose(C,s,level),engine:'Local'});}catch(e){postMessage({error:e.message});}};
