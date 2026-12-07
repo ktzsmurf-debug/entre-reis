@@ -3,16 +3,19 @@ let moveSnapshot=null, focusActive=false, requestedFullscreen=false, audioContex
 let soundEnabled=localStorage.getItem('er-sound')!=='off';
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let dropOrigin=null;
+let onlinePremoveMotion=null;
 function getMoveMotion(s){
  const previous=moveSnapshot;moveSnapshot={code:s.code,round:s.round,count:s.moves.length,board:s.board.slice()};
  if(!previous||previous.code!==s.code||previous.round!==s.round||s.moves.length!==previous.count+1||!s.last)return null;
  const from=s.last.slice(0,2),to=s.last.slice(2,4),notation=s.moves.at(-1)||'';
+ const premove=onlinePremoveMotion?.code===s.code&&onlinePremoveMotion?.round===s.round&&onlinePremoveMotion?.count===s.moves.length-1&&onlinePremoveMotion?.key===s.last;onlinePremoveMotion=null;
  const origin=dropOrigin?.from===from&&dropOrigin?.to===to&&Date.now()-dropOrigin.time<5000?dropOrigin:null;dropOrigin=null;
  const rook=notation.startsWith('O-O')?{from:(notation.startsWith('O-O-O')?'a':'h')+from[1],to:(notation.startsWith('O-O-O')?'d':'f')+from[1]}:null;
  const idx=sq=>(8-Number(sq[1]))*8+'abcdefgh'.indexOf(sq[0]);const victimSquare=previous.board[idx(to)]!=='.'?to:to[0]+from[1];const victim=notation.includes('x')?previous.board[idx(victimSquare)]:null;
- return {from,to,origin,rook,victim,victimSquare,capture:notation.includes('x'),check:notation.includes('+')||notation.includes('#'),done:s.status.done};
+ return {from,to,origin,rook,premove,victim,victimSquare,capture:notation.includes('x'),check:notation.includes('+')||notation.includes('#'),done:s.status.done};
 }
 function animatePiece(image,motion,color){
+ if(motion.premove)return; // Already visible at its queued destination; never replay from the original square.
  if(reducedMotion.matches||localStorage.getItem('er-reduce-effects')==='on'||!image.animate||localStorage.getItem('er-animation')==='off')return;
  const rect=image.getBoundingClientRect(),cell=image.parentElement,box=cell.getBoundingClientRect(),sign=color===1?1:-1;
  const dx=motion.origin?motion.origin.x-(rect.left+rect.width/2):(motion.from.charCodeAt(0)-motion.to.charCodeAt(0))*sign*box.width;
@@ -21,6 +24,25 @@ function animatePiece(image,motion,color){
  const keyframes=[{transform:`translate(${dx}px,${dy}px)`},{transform:'translate(0,0)'}];
  cell.style.zIndex='6';const animation=image.animate(keyframes,{duration,easing:'cubic-bezier(.22,.72,.24,1)'});
  animation.onfinish=animation.oncancel=()=>{cell.style.zIndex='';};
+}
+/* Preserve an in-flight opposing move across an immediate premove render.
+ * Use a separate overlay, independent of cells replaced by boardSquares/render. */
+const boardMotionOverlays=new WeakMap();
+function clearBoardMotion(board){const active=boardMotionOverlays.get(board);if(active){for(const item of active){item.animation?.cancel();item.ghost.remove();if(item.image?.isConnected)item.image.style.opacity='';}boardMotionOverlays.delete(board);}}
+function rebindBoardMotion(board){const active=boardMotionOverlays.get(board);if(!active)return;for(const item of active){const image=board.querySelector('[data-square="'+item.to+'"] > .piece');if(image&&image.alt===item.alt){if(!item.ghost.isConnected)board.append(item.ghost);image.style.opacity='0';item.image=image;}else{item.animation?.cancel();item.ghost.remove();active.delete(item);}}}
+function animateIndependentMove(board,image,motion,color){
+ if(!image||motion.premove||reducedMotion.matches||localStorage.getItem('er-reduce-effects')==='on'||localStorage.getItem('er-animation')==='off'||!image.animate)return;
+ const rect=image.getBoundingClientRect(),br=board.getBoundingClientRect(),cell=image.parentElement.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ const sign=color===1?1:-1,dx=motion.origin?motion.origin.x-rect.left-rect.width/2:(motion.from.charCodeAt(0)-motion.to.charCodeAt(0))*sign*cell.width,dy=motion.origin?motion.origin.y-rect.top-rect.height/2:(Number(motion.to[1])-Number(motion.from[1]))*sign*cell.height;
+ let items=boardMotionOverlays.get(board);if(!items){items=new Set();boardMotionOverlays.set(board,items);}
+ for(const item of [...items])if(item.to===motion.to||item.to===motion.from){item.animation?.cancel();item.ghost.remove();if(item.image?.isConnected)item.image.style.opacity='';items.delete(item);}
+ const ghost=image.cloneNode();ghost.className='board-motion-overlay';Object.assign(ghost.style,{left:(rect.left-br.left)+'px',top:(rect.top-br.top)+'px',width:rect.width+'px',height:rect.height+'px'});board.append(ghost);image.style.opacity='0';
+ const item={ghost,image,to:motion.to,alt:image.alt,animation:null};items.add(item);
+ const duration=Math.max(60,Math.min(200,Math.round((Number(localStorage.getItem('er-speed'))||220)*.65)));
+ const animation=item.animation=ghost.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],{duration,easing:'cubic-bezier(.22,.72,.24,1)'});
+ const finish=()=>{if(items.has(item)){items.delete(item);ghost.remove();if(item.image?.isConnected)item.image.style.opacity='';}if(!items.size&&boardMotionOverlays.get(board)===items)boardMotionOverlays.delete(board);};
+ animation.onfinish=animation.oncancel=finish;
 }
 const chessSoundPacks={wood:'Madeira clássica',marble:'Mármore',soft:'Madeira suave',digital:'Digital',retro:'Retrô 8-bit',metal:'Metálico',glass:'Cristal',minimal:'Minimalista'};
 const chessSoundTypes=['move','capture','check','error','end'];
@@ -41,7 +63,7 @@ function playSound(type){if(!soundEnabled||soundVolume===0||!chessSoundTypes.inc
 function playMoveSound(m){playSound(m.check?'check':m.capture?'capture':'move');}
 function playErrorSound(){playSound('error');}
 preloadSounds();
-function updateExperience(s,motion){$('focusStatus').textContent=!s.ready?'Esperando seu amigo…':s.status.text+(s.clockPending===s.color&&!s.status.done?' · Aperte o relógio':s.turn===s.color&&!s.status.done?' · Sua vez':'');if(motion){playMoveSound(motion);if(motion.capture&&motion.victim&&motion.victim!=='.'&&typeof animateCapture==='function')animateCapture($('board'),motion.victimSquare,motion.victim,motion.origin?80:Number(localStorage.getItem('er-speed'))||220);}}
+function updateExperience(s,motion){$('focusStatus').textContent=!s.ready?'Esperando seu amigo…':s.status.text+(s.clockPending===s.color&&!s.status.done?' · Aperte o relógio':s.turn===s.color&&!s.status.done?' · Sua vez':'');if(motion){playMoveSound(motion);if(!motion.premove&&motion.capture&&motion.victim&&motion.victim!=='.'&&typeof animateCapture==='function')animateCapture($('board'),motion.victimSquare,motion.victim,motion.origin?80:Number(localStorage.getItem('er-speed'))||220);}}
 function soundLabel(){for(const b of [$('soundToggle'),...document.querySelectorAll('.practice-sound')]){b.textContent=soundEnabled?'♪ Som ligado':'♪ Som desligado';b.setAttribute('aria-pressed',String(soundEnabled));}if($('settingsSound'))$('settingsSound').checked=soundEnabled;}soundLabel();$('soundToggle').onclick=()=>{soundEnabled=!soundEnabled;localStorage.setItem('er-sound',soundEnabled?'on':'off');soundLabel();if(soundEnabled){unlockSound(true);}};
 function setFocus(enabled){focusActive=enabled;document.body.classList.toggle('focus-mode',enabled);$('focusToggle').setAttribute('aria-pressed',String(enabled));$('focusExit').hidden=!enabled;}
 async function enterFocus(){if(!state||focusActive)return;setFocus(true);requestedFullscreen=false;try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement){await document.documentElement.requestFullscreen();requestedFullscreen=true;}}catch{/* CSS mode works without fullscreen permissions. */}}
