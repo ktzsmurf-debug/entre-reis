@@ -1,0 +1,12 @@
+{
+  "name": "xadrez-entre-amigos",
+  "version": "15.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js && node integration-test.js && node social-test.js && node club-test.js && node account-security-test.js && node release-test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
