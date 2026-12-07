@@ -49,7 +49,7 @@ function explain(g,k,note){const m=C.legal(g).find(x=>C.key(x)===k);if(!m)return
  else line=who+' jogam '+(['dama','torre'].includes(piece)?'a ':'o ')+piece+' de '+from+' para '+to+'.';
  const n=C.apply(g,m);if(!C.legal(n).length&&C.checked(n))line+=' É xeque-mate.';
  return line+' '+note;}
-window.XessCoach={current,paint,message,stop,explain,speak,renderSettings,phrase:()=>current().phrase};
+window.XessCoach={current,paint,message,stop,explain,speak,renderSettings,phrase:()=>current().phrase,busy:()=>!!(activeRequest||activeAudio||activeSource),enabled:()=>prefs().voice&&prefs().volume>0};
 $('coachVoiceEnabled').onchange=e=>{save({voice:e.target.checked});if(!e.target.checked)stop();paint();};$('coachVoiceVolume').oninput=e=>{const volume=Number(e.target.value);save({volume});$('coachVoiceVolumeValue').textContent=volume+'%';if(activeAudio)activeAudio.volume=volume/100;if(!volume)stop();};
 $('coachPreviewVoice').onclick=playPreview;
 $('coachStopVoice').onclick=stop;$('lessonCoachRepeat').onclick=()=>{if(lastText)speak(lastText,true);};$('lessonCoachMute').onclick=()=>{save({voice:!prefs().voice});if(!prefs().voice)stop();paint();};$('lessonCoachChange').onclick=()=>{stop();openSettings();selectSettingsCategory('coach');renderSettings();};
