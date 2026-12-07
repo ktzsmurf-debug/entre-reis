@@ -510,3 +510,8 @@ body.dark-mode .lobby-mode-heading>span .xess-knight{color:#fff}
 .brand .brand-label .brand-x{font:inherit!important;color:inherit;letter-spacing:inherit;vertical-align:baseline;text-shadow:-1px -1px 0 var(--bg),1px -1px 0 var(--bg),-1px 1px 0 var(--bg),1px 1px 0 var(--bg)}
 body.dark-mode .brand .brand-label .brand-x{text-shadow:-1px -1px 0 #191919,1px -1px 0 #191919,-1px 1px 0 #191919,1px 1px 0 #191919}
 @media(max-width:800px){.brand .brand-label{margin-left:-12px;font-size:23px!important;letter-spacing:-1.3px}}
+
+/* Xess brand palette, inspired by the blue board. */
+:root{--xess-brand-blue:#91b2c5}
+.brand .brand-mark .xess-knight,.auth-emblem .xess-knight,.lobby-mode-heading>span .xess-knight,body.dark-mode .lobby-mode-heading>span .xess-knight{color:var(--xess-brand-blue)}
+.brand .brand-label,.brand .brand-label .brand-x,body.dark-mode .brand .brand-label .brand-x{color:#fff;-webkit-text-stroke:1.8px #000;paint-order:stroke fill;text-shadow:-.7px 0 #000,.7px 0 #000,0 -.7px #000,0 .7px #000}
