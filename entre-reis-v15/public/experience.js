@@ -44,12 +44,12 @@ function animateIndependentMove(board,image,motion,color){
  const finish=()=>{if(items.has(item)){items.delete(item);ghost.remove();if(item.image?.isConnected)item.image.style.opacity='';}if(!items.size&&boardMotionOverlays.get(board)===items)boardMotionOverlays.delete(board);};
  animation.onfinish=animation.oncancel=finish;
 }
-const chessSoundPacks={wood:'Madeira clássica',metal:'Metal',duck:'Patinho',marble:'Mármore',soft:'Borracha macia',digital:'Digital FM',retro:'Arcade 8-bit',glass:'Cristal',minimal:'Interruptor',water:'Bolhas de água',personal:'Som personalizado'};
+const chessSoundPacks={metal:'Metal (padrão)',personal:'Som personalizado'};
 const chessSoundTypes=['move','capture','check','mate','error','start','end'];
-let soundPack=localStorage.getItem('er-sound-pack')||'wood';if(!Object.hasOwn(chessSoundPacks,soundPack))soundPack='wood';
+let soundPack=localStorage.getItem('er-sound-pack')||'metal';if(!Object.hasOwn(chessSoundPacks,soundPack)){soundPack='metal';localStorage.setItem('er-sound-pack','metal');}
 let soundVolume=Number(localStorage.getItem('er-sound-volume')??80);if(!Number.isFinite(soundVolume))soundVolume=80;soundVolume=Math.max(0,Math.min(100,soundVolume));
 const soundMedia=new Map();let soundContextResume=null;const decodedSounds=new Map();let previewAudio=null;
-function soundUrl(pack,type){const custom=pack==='personal'&&window.XessPersonal?.audio(type);if(custom)return custom;return '/sounds/'+(pack==='personal'?'wood':pack)+'/'+(type==='mate'?'end':type)+'.wav?v=studio-2';}
+function soundUrl(pack,type){const custom=pack==='personal'&&window.XessPersonal?.audio(type);if(custom)return custom;return '/sounds/'+(pack==='personal'?'metal':pack)+'/'+(type==='mate'?'end':type)+'.wav?v=studio-2';}
 function mediaFor(pack,type){const key=soundUrl(pack,type);if(!soundMedia.has(key)){const a=new Audio(soundUrl(pack,type));a.preload='auto';soundMedia.set(key,a);}return soundMedia.get(key);}
 function soundStatus(t){const el=$('settingsSoundStatus');if(el)el.textContent=t;}
 function loadSoundBuffer(pack,type){const key=soundUrl(pack,type);if(!audioContext)return Promise.resolve(null);if(!decodedSounds.has(key)){const blob=pack==='personal'?window.XessPersonal?.audioBlob(type):null;const promise=(blob?blob.arrayBuffer():fetch(soundUrl(pack,type)).then(r=>{if(!r.ok)throw Error('Áudio indisponível');return r.arrayBuffer();})).then(b=>audioContext.decodeAudioData(b)).catch(()=>{decodedSounds.delete(key);return null;});decodedSounds.set(key,promise);}return decodedSounds.get(key);}

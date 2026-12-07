@@ -2,7 +2,7 @@
 // Xess original procedural sound design. Each voice has its own synthesis model.
 // Offline PCM rendering; no external samples, speech, or network dependencies.
 const RATE=48000,TAU=Math.PI*2;
-const PACKS=['wood','metal','duck','marble','soft','digital','retro','glass','minimal','water'];
+const PACKS=['metal'];
 const TYPES=['move','capture','check','error','start','end'];
 const seconds={wood:.13,metal:.38,duck:.29,marble:.12,soft:.13,digital:.17,retro:.15,glass:.40,minimal:.06,water:.24};
 function renderSound(pack,type){
