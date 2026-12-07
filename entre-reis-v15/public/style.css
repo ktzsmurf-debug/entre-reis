@@ -260,3 +260,13 @@ body.reduce-effects :is(.drag-ghost-return,.practice-drag-ghost){transition:none
 @media(max-width:460px){.settings-preview-layout{grid-template-columns:minmax(0,1fr)}#appearancePreview{max-width:240px;margin:auto}.settings-main{padding:13px 10px}.setting-row{gap:10px}.setting-row strong{font-size:13px}.settings-tabs button{padding:9px 6px}.settings-global-nav{width:52px}}
 
 .settings-category-icon .er-icon{width:20px;height:20px;color:var(--muted)}#appearancePreview .coord{font-size:clamp(8px,3.3cqw,12px);color:var(--dark)}#appearancePreview .dark .coord{color:var(--light)}body.hide-coordinates #appearancePreview .coord{display:none!important}body.hide-last-move #appearancePreview .square.last{box-shadow:none;background-image:var(--texture,none)}
+
+/* Gentle rotation only while a piece is held. Keep the cursor centered
+   and the exact same piece size; landing animations are unchanged. */
+@keyframes er-piece-sway{
+  0%,100%{transform:translate(-50%,-50%) rotate(-4deg)}
+  50%{transform:translate(-50%,-50%) rotate(4deg)}
+}
+:is(.drag-ghost,.practice-drag-ghost).drag-sway{animation:er-piece-sway .62s ease-in-out infinite;transform-origin:50% 55%;will-change:left,top,transform}
+@media(prefers-reduced-motion:reduce){:is(.drag-ghost,.practice-drag-ghost).drag-sway{animation:none}}
+body.reduce-effects :is(.drag-ghost,.practice-drag-ghost).drag-sway{animation:none}
