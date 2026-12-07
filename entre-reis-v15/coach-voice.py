@@ -5,24 +5,28 @@ import json
 import os
 import sys
 import wave
+import resource
 
 import numpy as np
 import onnxruntime as ort
+from scipy import signal, ndimage
 from kokoro_onnx import Kokoro
 
 # Distinct style vectors, not pitch-shifted browser voices. The Portuguese
 # phonemizer is always used, including when another timbre is blended in.
+# Ten separate dominant speaker embeddings; Portuguese phonemes in every voice.
+# (dominant speaker, supporting Portuguese speaker, dominant weight, pace).
 PROFILES = {
-    "marcos": ("pm_santa", "pm_alex", .82, .94),
-    "daniel": ("pm_alex", "am_michael", .78, 1.03),
-    "hugo": ("pm_santa", "am_onyx", .72, .92),
-    "andre": ("pm_santa", "bm_george", .65, .90),
-    "caio": ("pm_alex", "am_puck", .70, 1.08),
-    "alice": ("pf_dora", "af_heart", .76, .96),
-    "beatriz": ("pf_dora", "af_bella", .63, 1.03),
-    "laura": ("pf_dora", "bf_emma", .82, .91),
-    "yasmin": ("pf_dora", "if_sara", .66, .98),
-    "isabela": ("pf_dora", "af_nova", .60, 1.06),
+    "marcos": ("pm_santa", "pm_santa", 1.0, .94),
+    "daniel": ("pm_alex", "pm_alex", 1.0, 1.02),
+    "hugo": ("am_onyx", "pm_santa", .78, .91),
+    "andre": ("bm_george", "pm_santa", .75, .87),
+    "caio": ("am_puck", "pm_alex", .80, 1.10),
+    "alice": ("pf_dora", "pf_dora", 1.0, .95),
+    "beatriz": ("af_bella", "pf_dora", .80, 1.02),
+    "laura": ("bf_emma", "pf_dora", .76, .88),
+    "yasmin": ("if_sara", "pf_dora", .80, .98),
+    "isabela": ("af_nova", "pf_dora", .82, 1.09),
 }
 MODEL_DIR = os.environ.get("XESS_VOICE_MODEL_DIR", "/opt/xess-voice")
 options = ort.SessionOptions()
@@ -31,7 +35,10 @@ options.inter_op_num_threads = 1
 options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
 options.enable_cpu_mem_arena = False
 options.enable_mem_pattern = False
-session = ort.InferenceSession(os.path.join(MODEL_DIR, "kokoro-v1.0.int8.onnx"),
+model_name = "kokoro-v1.0.int8.onnx" if os.environ.get("XESS_VOICE_COMPACT") == "1" else "kokoro-v1.0.onnx"
+# Avoid large optimized weight copies on the 1 GB application instance.
+options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_BASIC
+session = ort.InferenceSession(os.path.join(MODEL_DIR, model_name),
                                sess_options=options, providers=["CPUExecutionProvider"])
 engine = Kokoro.from_session(session, os.path.join(MODEL_DIR, "voices-v1.0.bin"))
 voices = {}
@@ -40,12 +47,52 @@ for name, (a, b, mix, speed) in PROFILES.items():
                                + engine.get_voice_style(b) * (1-mix),
                                dtype=np.float32), speed)
 
+def master_audio(samples, rate):
+    """Gentle dialogue mastering, preserving consonants and the original 24 kHz bandwidth."""
+    x = np.asarray(samples, dtype=np.float32).reshape(-1)
+    if len(x) < 1024:
+        return x
+    # Remove DC/rumble and harsh energy near Nyquist without telephone-like filtering.
+    sos = signal.butter(2, [65, min(10500, rate * .45)], btype="bandpass", fs=rate, output="sos")
+    x = signal.sosfiltfilt(sos, x).astype(np.float32)
+    # Learn a noise profile only from genuinely quiet frames, never ordinary syllables.
+    nper = 512
+    _, _, spec = signal.stft(x, fs=rate, nperseg=nper, noverlap=384)
+    mag = np.abs(spec)
+    energy = np.mean(mag * mag, axis=0)
+    threshold = max(float(np.percentile(energy, 90)) * .001, 1e-12)
+    quiet = energy < threshold
+    if np.count_nonzero(quiet) >= 5:
+        noise = np.median(mag[:, quiet], axis=1, keepdims=True)
+        gain = np.clip(1.0 - .8 * noise / np.maximum(mag, 1e-8), .62, 1.0)
+        gain = ndimage.uniform_filter(gain, size=(3, 3), mode="nearest")
+        _, cleaned = signal.istft(spec * gain, fs=rate, nperseg=nper, noverlap=384)
+        x = np.asarray(cleaned[:len(x)], dtype=np.float32)
+    # A soft, smoothed expander reduces hiss in pauses, rather than chopping words.
+    frame = max(1, int(rate * .02))
+    env = np.sqrt(np.maximum(ndimage.uniform_filter1d(x*x, size=frame), 0))
+    relative = env / max(float(np.percentile(env, 95)), 1e-6)
+    gate = .30 + .70 * np.clip((relative-.008)/.030, 0, 1)
+    x *= ndimage.uniform_filter1d(gate, size=max(1,int(rate*.025)))
+    # Level match active speech with peak headroom and no hard clipping.
+    active = x[np.abs(x) > max(float(np.max(np.abs(x))) * .025, 1e-6)]
+    rms = float(np.sqrt(np.mean(active*active))) if active.size else 0.
+    peak = float(np.max(np.abs(x)))
+    if rms > 1e-6 and peak > 1e-6:
+        x *= min(.115/rms, .80/peak, 3.0)
+    fade = min(int(rate*.012),len(x)//2)
+    if fade:
+        ramp = np.linspace(0,1,fade,dtype=np.float32)
+        x[:fade] *= ramp
+        x[-fade:] *= ramp[::-1]
+    return x
+
 def synthesize(coach, text):
     voice, speed = voices[coach]
     if not isinstance(text, str) or not 0 < len(text) <= 800:
         raise ValueError("Invalid narration length")
     samples, rate = engine.create(text, voice=voice, speed=speed, lang="pt-br")
-    samples = np.asarray(samples).reshape(-1)
+    samples = master_audio(samples, rate)
     if not samples.size or not np.isfinite(samples).all() or np.max(np.abs(samples)) < .0001:
         raise ValueError("No audible audio")
     pcm = (np.clip(samples, -1, 1) * 32767).astype("<i2")
@@ -64,7 +111,10 @@ if len(sys.argv) == 3 and sys.argv[1] == "--previews":
         audio = synthesize(coach, "Olá! Eu sou "+name+". Vamos aprender xadrez juntos. Vou explicar a ideia por trás de cada lance.")
         with open(os.path.join(sys.argv[2], coach+".wav"), "wb") as f:
             f.write(audio)
-        print("Voice verified:", coach, len(audio), flush=True)
+        print("Voice verified:", coach, len(audio), "bytes; peak RSS KiB:", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, flush=True)
+    # Verify a longer, real lesson-style narration as well as previews.
+    lesson_audio = synthesize("marcos", "As brancas desenvolvem o cavalo de gê um para efe três. Esse lance pressiona o peão central adversário, prepara o roque e ajuda a controlar o centro. Observe também a segurança do rei antes de iniciar um ataque.")
+    print("Lesson narration verified:", len(lesson_audio), "bytes; peak RSS KiB:", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, flush=True)
     sys.exit(0)
 
 print(json.dumps({"ready": True}), flush=True)
