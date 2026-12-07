@@ -74,15 +74,15 @@ function renderSettings(){
  for(const item of coaches){const b=document.createElement('button');b.type='button';b.className='coach-card bot-picker-card';b.dataset.roleTooltip=item.name+' · '+item.style;b.setAttribute('aria-label',item.name+', '+item.style);b.setAttribute('aria-pressed',String(item.id===c.id));const img=document.createElement('img');img.src=item.avatar;img.alt='';img.draggable=false;const label=document.createElement('span');label.className='coach-card-name';label.textContent=item.name;b.append(img,label);b.onclick=()=>{stop();save({id:item.id});renderSettings();};grid.append(b);}
  $('coachSelectedAvatar').src=c.avatar;$('coachSelectedName').textContent=c.name;$('coachSelectedStyle').textContent=c.style;$('coachVoiceEnabled').checked=p.voice;$('coachVoiceVolume').value=p.volume;$('coachVoiceVolumeValue').textContent=p.volume+'%';updateVoiceStatus();
 }
-function paint(){const c=current(),p=prefs();$('lessonCoachAvatar').src=c.avatar;$('lessonCoachName').textContent=c.name;$('lessonCoachStyle').textContent=c.style;$('lessonCoachMute').setAttribute('aria-pressed',String(!p.voice));$('lessonCoachMute').textContent=p.voice?'Silenciar':'Ativar voz';}
+function paint(){const c=current(),p=prefs();if($('lessonCoachAvatar').getAttribute('src')!==c.avatar)$('lessonCoachAvatar').src=c.avatar;$('lessonCoachName').textContent=c.name;$('lessonCoachStyle').textContent=c.style;$('lessonCoachMute').setAttribute('aria-pressed',String(!p.voice));$('lessonCoachMute').textContent=p.voice?'Silenciar':'Ativar voz';}
 let lastText='';
 function message(text,auto=true){paint();lastText=text;$('lessonCoachSpeech').textContent=text;if(auto&&!$('settingsDialog').open)speak(text);}
 function explain(g,k,note){const m=C.legal(g).find(x=>C.key(x)===k);if(!m)return note;const piece=({p:'peão',n:'cavalo',b:'bispo',r:'torre',q:'dama',k:'rei'})[g.b[m[0]].toLowerCase()],from=C.sq(m[0]),to=C.sq(m[1]),who=g.t===1?'As brancas':'As pretas';let line;
  if(m[3]==='castle')line=who+' fazem o roque '+(m[1]>m[0]?'pequeno.':'grande.');
  else if(m[3]==='ep')line=who+' capturam en passant em '+to+'.';
  else if(m[2])line=who+' promovem o peão em '+to+' a '+({q:'dama',r:'torre',b:'bispo',n:'cavalo'})[m[2]]+'.';
- else if(g.b[m[1]]!=='.')line=who+' capturam em '+to+' com '+(piece==='dama'?'a ':'o ')+piece+' de '+from+'.';
- else line=who+' jogam '+(piece==='dama'?'a ':'o ')+piece+' de '+from+' para '+to+'.';
+ else if(g.b[m[1]]!=='.')line=who+' capturam em '+to+' com '+(['dama','torre'].includes(piece)?'a ':'o ')+piece+' de '+from+'.';
+ else line=who+' jogam '+(['dama','torre'].includes(piece)?'a ':'o ')+piece+' de '+from+' para '+to+'.';
  const n=C.apply(g,m);if(!C.legal(n).length&&C.checked(n))line+=' É xeque-mate.';
  return line+' '+note;}
 window.XessCoach={current,paint,message,stop,explain,speak,renderSettings,phrase:()=>current().phrase};
