@@ -83,3 +83,9 @@ html[data-theme=classic-green],[data-sample=classic-green]{--light:#eeeed2;--dar
 .dark-mode .secondary{background:#3b3936;border-color:#494642;color:#f0efed}
 @media(max-width:800px){#game,.training-shell{--match-board-size:100%}#game .game-layout,.training-screen .game-layout{grid-template-columns:minmax(0,1fr);gap:12px}#game .game-head,.training-screen .game-head{max-width:100%}#game .sidebar,.training-screen .sidebar{max-height:none}#game .game-head h1,.training-screen .game-head h1{font-size:20px}#game .sidebar .history,.training-screen .sidebar .history{height:155px}.focus-mode #game .game-layout,.training-screen.practice-focused .game-layout{width:min(100%,calc(100dvh - 130px))}}
 @media(prefers-reduced-motion:reduce){.drag-ghost-return{transition:none}}
+
+/* Match and practice overlays are above the piece animation layers. */
+:is(#board,.practice-board) .annotation-layer{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;grid-area:1/1/-1/-1}
+:is(#board,.practice-board) .square.annotated{box-shadow:inset 0 0 0 5px #e5823d!important}
+#trainingBoard .square.premove-mark,#trainingBoard .square.premove-source{background-image:linear-gradient(#e22d4780,#e22d4780),var(--texture,linear-gradient(transparent,transparent));box-shadow:inset 0 0 0 2px #c8233d99}
+#studyPremoveInfo:empty{display:none}
