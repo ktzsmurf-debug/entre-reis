@@ -12,7 +12,7 @@ const host=(c,id)=>['leader','coleader','host'].includes(roleOf(c,id));
 const need=(ok,msg='Sem permissão para esta ação.')=>{if(!ok)throw Error(msg);};
 function clanBy(id){return db.clans.find(c=>c.id===id);}
 function clanActive(id){return db.clanEvents.some(e=>e.status==='running'&&e.players.some(p=>p.id===id));}
-function clanPublic(c,A,viewer){return {id:c.id,name:c.name,tag:c.tag,description:c.description,open:c.open,created:c.created,role:roleOf(c,viewer)||null,count:c.members.length,members:c.members.map(m=>({id:m.id,role:m.role,nickname:A.profile(m.id)?.nickname||m.id,avatar:A.profile(m.id)?.avatar||'',online:online(m.id)})),invited:!!c.invites?.includes(viewer),...(roleOf(c,viewer)?{chat:c.chat.slice(-60)}:{})};}
+function clanPublic(c,A,viewer){return {id:c.id,name:c.name,tag:c.tag,description:c.description,open:c.open,created:c.created,role:roleOf(c,viewer)||null,count:c.members.length,members:c.members.map(m=>({id:m.id,role:m.role,nickname:A.profile(m.id)?.nickname||m.id,avatar:A.profile(m.id)?.avatar||'',online:online(m.id)})),invited:!!c.invites?.includes(viewer),...(roleOf(c,viewer)?{chat:c.chat.filter(m=>!blocked(viewer,m.from)).slice(-60)}:{})};}
 function eventPublic(e){return {id:e.id,title:e.title,type:e.type,clans:e.clans,status:e.status,minutes:e.minutes,increment:e.increment,players:e.players,matches:e.matches.map(({id,white,black,score})=>({id,white,black,score})),created:e.created};}
 function clansView(id,A){const own=membership(id);return {own:own?.id||null,clans:db.clans.map(c=>clanPublic(c,A,id)),events:db.clanEvents.filter(e=>e.status!=='cancelled'&&e.clans.some(cid=>cid===own?.id)).slice(-60).reverse()};}
 function clanAction(id,d,A){const c=clanBy(d.clan),own=membership(id),act=d.action;
