@@ -133,8 +133,8 @@ function xessMatchEntrance(board,opponent,self){
  }
  const versus=document.createElement('span');versus.className='xess-versus-mark';versus.textContent='VS';
  overlay.append(playerCard(opponent,'opponent'),versus,playerCard(self,'self'));column.append(overlay);
- const remove=()=>overlay.remove();overlay.addEventListener('animationend',e=>{if(e.target===overlay)remove();});setTimeout(remove,1850);
- board.addEventListener('pointerdown',remove,{once:true});setTimeout(()=>board.removeEventListener('pointerdown',remove),1850);
+ const remove=()=>overlay.remove();overlay.addEventListener('animationend',e=>{if(e.target===overlay)remove();});setTimeout(remove,2650);
+ board.addEventListener('pointerdown',remove,{once:true});setTimeout(()=>board.removeEventListener('pointerdown',remove),2650);
 }
 let xessLastMatchKey=null,xessWaitingMatchKey=null;
 function xessOnlineEntrance(s){
