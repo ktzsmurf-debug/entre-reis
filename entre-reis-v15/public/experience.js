@@ -152,7 +152,7 @@ function xessStudyEntrance(mode){
  const board=$('trainingBoard');
  if(mode==='bot')playMatchStartTick();
  requestAnimationFrame(()=>{if(!$('trainingDialog').open||$('trainingMode').value!==mode)return;
- if(mode==='bot'&&study.length===1){const me=window.currentProfile,level=$('botLevel').selectedOptions[0],botElo=Number(level?.dataset.elo),botName=(level?.textContent||'Bot').split(' - ')[0];xessMatchEntrance(board,{name:'Bot · '+botName,rating:Number.isFinite(botElo)?botElo:undefined,color:'Pretas',piece:'n'},{name:me?.nickname||'Você',avatar:me?.avatar,distinctions:me?.distinctions,rating:me?.elo,color:'Brancas',piece:'K'});}else if(mode!=='bot')xessReveal(board,{duration:220,distance:0});
+ if(mode==='bot'&&study.length===1){const me=window.currentProfile,bot=currentBot();xessMatchEntrance(board,{...bot,color:'Pretas',piece:'n'},{name:me?.nickname||'Você',avatar:me?.avatar,distinctions:me?.distinctions,rating:me?.elo,color:'Brancas',piece:'K'});}else if(mode!=='bot')xessReveal(board,{duration:220,distance:0});
  });
 }
 $('trainingDialog').addEventListener('close',()=>$('trainingBoard').closest('.board-column')?.querySelector('.xess-match-intro')?.remove());
