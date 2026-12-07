@@ -219,3 +219,18 @@ body.dark-mode :is(.theme-choice,.piece-choice) span:not(.theme-sample):not(.the
 :is(#board,#trainingBoard) .square.drag-source>.premove-preview-piece{opacity:0}
 
 #premoveInfo,#studyPremoveInfo{font-size:12px;overflow-wrap:anywhere;line-height:1.5}
+
+#gameResultDialog{position:fixed;inset:auto;margin:0;width:min(390px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--border);border-radius:12px;padding:22px 15px 16px;background:var(--panel);color:var(--text);box-shadow:0 12px 38px #0006;text-align:center}
+#gameResultDialog::backdrop{background:#0002}
+#gameResultClose{position:absolute;right:9px;top:7px;width:28px;min-height:28px;padding:0;background:transparent!important;color:var(--muted)!important;border:0;font-size:23px;line-height:1}
+.result-heading{display:flex;align-items:center;justify-content:center;gap:9px;padding:0 20px}.result-heading svg{width:33px;height:33px;color:#e6b538;flex:none}.result-heading h2{font-size:clamp(21px,5vw,28px);margin:0;line-height:1.1;letter-spacing:-.4px}#gameResultDialog:not([data-outcome=win]) .result-heading svg{color:var(--muted)}
+#gameResultReason{font-size:13px;font-weight:650;margin:10px 0 15px;overflow-wrap:anywhere}#gameResultElo{font-size:13px;margin:0 0 10px;font-weight:700}
+.result-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}.result-stat{border-radius:8px;background:color-mix(in srgb,var(--panel) 88%,var(--muted));padding:10px 4px;display:grid;gap:4px}.result-stat strong{font-size:22px;line-height:1.2}.result-stat small{font-size:11px;font-weight:700}.result-stat.good :is(strong,small){color:#328449}.result-stat.bad :is(strong,small){color:#b96522}
+#gameResultAnalysis{font-size:11px;min-height:15px;margin:9px 0;overflow-wrap:anywhere}
+#gameResultReview{width:100%;font-size:19px;font-weight:800;min-height:56px;border-radius:8px}
+.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.result-actions button{min-height:42px;font-weight:700}
+body.dark-mode #gameResultDialog{background:#191919;border-color:#3a3a3a;box-shadow:0 12px 38px #0009}body.dark-mode .result-stat{background:#2b2b2b}body.dark-mode .result-stat.good :is(strong,small){color:#a5cf8c}body.dark-mode .result-stat.bad :is(strong,small){color:#f3b17a}
+#reviewDialog{width:min(96vw,850px);max-width:96vw}#reviewContent{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,.8fr);gap:10px 16px;align-items:start}#reviewBoard{grid-column:1;grid-row:1/span 5;width:100%;max-width:480px;margin:0;position:relative;container-type:inline-size}#reviewContent> :not(#reviewBoard){grid-column:2}#reviewContent .history{max-height:230px;overflow:auto}#reviewBoard .annotation-layer{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}#reviewBoard .coord{font-size:clamp(9px,2.5cqw,14px);color:var(--dark)}#reviewBoard .dark .coord{color:var(--light)}
+.review-coach{border:1px solid var(--border);padding:12px;border-radius:8px;background:var(--bg);color:var(--text);line-height:1.5;font-size:13px}
+#reviewDetail{font-weight:700;margin:0}#reviewSummary{font-size:12px}
+@media(max-width:650px){#reviewContent{grid-template-columns:minmax(0,1fr)}#reviewContent> :not(#reviewBoard),#reviewBoard{grid-column:1;grid-row:auto}#reviewBoard{width:min(100%,400px);margin:auto}}
