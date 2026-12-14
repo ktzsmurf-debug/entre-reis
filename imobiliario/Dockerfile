@@ -1,3 +1,4 @@
 FROM nginx:alpine
 COPY index.html visita-3d.html /usr/share/nginx/html/
+RUN mkdir -p /usr/share/nginx/html/images && (wget -T 12 -t 1 -q -O /usr/share/nginx/html/images/casa-contemporanea.jpg 'https://images.unsplash.com/photo-1766603636562-531bb3e1dda8?auto=format&fit=crop&w=1200&q=82' || rm -f /usr/share/nginx/html/images/casa-contemporanea.jpg) && (wget -T 12 -t 1 -q -O /usr/share/nginx/html/images/casa-praia.jpg 'https://images.unsplash.com/photo-1760067537293-6b30141d6a52?auto=format&fit=crop&w=1200&q=82' || rm -f /usr/share/nginx/html/images/casa-praia.jpg) && (wget -T 12 -t 1 -q -O /usr/share/nginx/html/images/casa-urbana.jpg 'https://images.unsplash.com/photo-1766603636483-84b2a2b8ee89?auto=format&fit=crop&w=1200&q=82' || rm -f /usr/share/nginx/html/images/casa-urbana.jpg)
 EXPOSE 80
